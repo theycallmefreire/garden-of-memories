@@ -1,0 +1,50 @@
+# Conteúdo e arte
+
+Não é necessário reunir tudo antes de começar. Entregar um cachorro e algumas lembranças permite completar o primeiro ciclo.
+
+## Ficha para cada cachorro
+
+Copie e preencha em seu arquivo separado; campos desconhecidos podem ficar pendentes.
+
+```text
+Nome:
+Como você gostaria de apresentá-lo:
+Aparência e detalhes que não podem faltar:
+Como andava:
+Energia e frequência de descanso:
+Como se aproximava das pessoas:
+Gostava de acompanhar você? De que jeito?
+Manias e brincadeiras:
+Lugar inicial desejado no jardim:
+Lugares/objetos especiais:
+Fotos de referência para o desenho:
+Fotos e vídeos para publicar:
+Textos/recados:
+Algum material que deve continuar privado:
+```
+
+## Cada lembrança
+
+Registrar cachorro, tipo (foto/vídeo/texto), arquivo ou texto, descrição acessível e contexto opcional (brinquedo, árvore, cantinho etc.). Os originais permanecem em backup; publicar somente cópias selecionadas e otimizadas. Remover localização e metadados desnecessários das cópias públicas.
+
+IDs serão estáveis, como `cachorro-01` e `lembranca-001`; não usar nome do arquivo como única identidade. Só cadastrar dados reais quando forem enviados. `dogs.json` e `memories.json` começam com listas vazias.
+
+## Primeiro pacote de desenhos
+
+1. Um cachorro em uma pose parada.
+2. Uma árvore completa, com tronco/base identificáveis.
+3. Um personagem visitante em uma pose.
+4. Um pequeno conjunto de grama.
+
+Testar escala e perspectiva antes de pedir todos os quadros. Depois acrescentar frente/costas/esquerda/direita e 2–4 quadros de caminhada por direção, ajustando conforme o desenho funcionar. Não espelhar automaticamente marcas assimétricas do cachorro.
+
+Desenhos digitalizados ou feitos digitalmente são aceitos. Guardar original em boa resolução e exportar PNG/WebP com transparência para teste. Manter quadro consistente e patas alinhadas. Preservar traços, cores e irregularidades do desenho infantil. Não há tamanho definitivo obrigatório de sprite nesta etapa.
+
+## Quando um material chegar
+
+- Identificar o cachorro e a autorização de publicação.
+- Guardar o original fora da pasta pública e do histórico Git de arquivos grandes.
+- Criar cópia otimizada e conferir visualmente.
+- Atualizar cadastro e referências.
+- Conferir a visita e marcar a tarefa correspondente em FASES.md.
+- Atualizar o SDD somente se o material mudar uma regra/decisão do jogo.

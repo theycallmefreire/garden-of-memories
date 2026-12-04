@@ -1,0 +1,9 @@
+{
+  "id": "jardim-principal",
+  "width": 960,
+  "height": 540,
+  "playerSpawn": { "x": 480, "y": 380 },
+  "playerSpeed": 160,
+  "terrain": { "x": 80, "y": 60, "width": 800, "height": 420 },
+  "walkableBounds": { "left": 104, "right": 856, "top": 120, "bottom": 462 }
+}
