@@ -1,38 +1,42 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { movePlayer } from '../src/game/movement.ts';
+import { moveVisitor, stepFor } from '../src/game/movement.ts';
 import { KeyboardControls } from '../src/game/controls.ts';
-import garden from '../src/content/garden.json' with { type: 'json' };
 
-const bounds = { left: -1000, right: 1000, top: -1000, bottom: 1000 };
+const anywhere = () => true;
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+
 test('um segundo a 30 e 60 FPS percorre a mesma distância', () => {
   const walk = (fps) => {
     let position = { x: 0, y: 0 };
-    for (let i = 0; i < fps; i++) position = movePlayer(position, { x: 1, y: 0 }, 160, 1000 / fps, bounds);
+    for (let i = 0; i < fps; i++) position = moveVisitor(position, { x: 1, y: 0 }, 160, 1000 / fps, anywhere);
     return position;
   };
-  assert.ok(Math.abs(walk(30).x - 160) < 1e-9);
-  assert.ok(Math.abs(walk(60).x - 160) < 1e-9);
+  assert.ok(near(walk(30).x, 160));
+  assert.ok(near(walk(60).x, 160));
 });
+
 test('diagonal não aumenta velocidade; direção zero não move', () => {
-  const diagonal = movePlayer({ x: 0, y: 0 }, { x: 1, y: -1 }, 160, 1000, bounds);
-  assert.ok(Math.abs(Math.hypot(diagonal.x, diagonal.y) - 160) < 1e-9);
-  assert.deepEqual(movePlayer({ x: 4, y: 7 }, { x: 0, y: 0 }, 160, 1000, bounds), { x: 4, y: 7 });
+  const diagonal = stepFor({ x: 1, y: -1 }, 160, 1000);
+  assert.ok(near(Math.hypot(diagonal.x, diagonal.y), 160));
+  assert.deepEqual(moveVisitor({ x: 4, y: 7 }, { x: 0, y: 0 }, 160, 1000, anywhere), { x: 4, y: 7 });
 });
-test('limites seguram o visitante nas quatro bordas e permitem deslizar', () => {
-  const b = garden.walkableBounds;
-  for (const [direction, expected] of [
-    [{ x: -1, y: -1 }, { x: b.left, y: b.top }],
-    [{ x: 1, y: 1 }, { x: b.right, y: b.bottom }],
-  ]) assert.deepEqual(movePlayer(garden.playerSpawn, direction, 160, 100000, b), expected);
-  const slide = movePlayer({ x: b.left, y: 200 }, { x: -1, y: 1 }, 160, 100, b);
-  assert.equal(slide.x, b.left);
-  assert.ok(slide.y > 200);
+
+test('parede bloqueia o avanço, mas o visitante desliza ao longo dela', () => {
+  const leftWall = (p) => p.x >= 0;
+  const slide = moveVisitor({ x: 0, y: 0 }, { x: -1, y: 1 }, 160, 100, leftWall);
+  assert.equal(slide.x, 0);
+  assert.ok(slide.y > 0);
+  assert.deepEqual(moveVisitor({ x: 0, y: 0 }, { x: -1, y: 0 }, 160, 100, leftWall), { x: 0, y: 0 });
 });
-test('ponto inicial cabe no terreno', () => {
-  assert.deepEqual(movePlayer(garden.playerSpawn, { x: 0, y: 0 }, 160, 16, garden.walkableBounds), garden.playerSpawn);
+
+test('passos menores deixam encostar na parede sem atravessar', () => {
+  const wall = (p) => p.x <= 10;
+  const moved = moveVisitor({ x: 0, y: 0 }, { x: 1, y: 0 }, 160, 100, wall); // passo inteiro = 16
+  assert.ok(moved.x > 0 && moved.x <= 10);
 });
-test('controles cancelam ao soltar tecla, perder foco, ocultar aba e sair do jardim', () => {
+
+test('controles: WASD e setas, cancelamento ao soltar, perder foco, ocultar aba e sair do jardim', () => {
   const browser = new EventTarget();
   const page = new EventTarget();
   const host = new EventTarget();
@@ -52,6 +56,14 @@ test('controles cancelam ao soltar tecla, perder foco, ocultar aba e sair do jar
   key('keyup', 'KeyA');
   key('keyup', 'KeyD');
   assert.equal(controls.direction().x, 0);
+
+  key('keydown', 'ArrowUp');
+  assert.deepEqual(controls.direction(), { x: 0, y: -1 });
+  key('keydown', 'KeyW'); // mesma direção por duas teclas não dobra a velocidade
+  assert.deepEqual(controls.direction(), { x: 0, y: -1 });
+  key('keyup', 'ArrowUp');
+  key('keyup', 'KeyW');
+
   for (const [target, event] of [[browser, 'blur'], [page, 'visibilitychange'], [host, 'focusout']]) {
     key('keydown', 'KeyW');
     target.dispatchEvent(new Event(event));

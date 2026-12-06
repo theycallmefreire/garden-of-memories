@@ -1,11 +1,72 @@
-:root { font-family: Georgia, 'Times New Roman', serif; color: #354331; background: #f7f6ed; }
+:root { font-family: Georgia, 'Times New Roman', serif; color: #354331; background: #dfecf2; }
 * { box-sizing: border-box; }
-body { margin: 0; }
-main { width: min(100% - 32px, 1000px); margin: 0 auto; padding: 32px 0; }
-header { text-align: center; }
-h1 { margin: 12px 0; font-size: clamp(2rem, 6vw, 3rem); font-weight: normal; }
-.eyebrow { font: 0.8rem system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
-#garden { position: relative; width: 100%; aspect-ratio: 16 / 9; margin-top: 28px; overflow: hidden; border-radius: 24px; background: #dfecf2; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+/* O jardim ocupa a tela inteira, em qualquer formato. */
+#garden {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
 #garden canvas { display: block; }
-#garden:focus-visible { outline: 3px solid #6f8459; outline-offset: 5px; }
-.note { text-align: center; line-height: 1.6; font: 0.95rem system-ui, sans-serif; }
+#garden:focus-visible { box-shadow: inset 0 0 0 3px #6f8459; }
+
+/* Textos ficam sobre o jogo, sem receber cliques, respeitando entalhes e barras do celular. */
+.title, .start, .hint { position: absolute; z-index: 1; pointer-events: none; margin: 0; }
+.title {
+  top: max(16px, env(safe-area-inset-top));
+  left: max(20px, env(safe-area-inset-left));
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.8);
+}
+.title h1 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.7rem); font-weight: normal; }
+.title p { margin: 4px 0 0; font: 0.85rem system-ui, sans-serif; opacity: 0.85; }
+
+.start {
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgba(247, 246, 237, 0.92);
+  font: 1rem system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(53, 67, 49, 0.15);
+}
+.for-touch { display: none; }
+#garden:focus .start { display: none; }
+
+.hint {
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(247, 246, 237, 0.85);
+  font: 0.9rem system-ui, sans-serif;
+  text-align: center;
+  transition: opacity 0.2s ease;
+}
+kbd { font: inherit; font-weight: 600; }
+#garden:not(:focus) .hint { opacity: 0; }
+#garden.walked .hint { opacity: 0; transition: opacity 0.6s ease 1.5s; }
+
+/* Celular: sem teclado. Até o controle por toque existir, avisar em vez de pedir clique. */
+@media (pointer: coarse) and (hover: none) {
+  .for-keyboard, .hint { display: none; }
+  .for-touch { display: inline; }
+  .start { font-size: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint { transition: none; }
+}

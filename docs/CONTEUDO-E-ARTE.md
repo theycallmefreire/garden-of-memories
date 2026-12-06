@@ -15,7 +15,7 @@ Energia e frequência de descanso:
 Como se aproximava das pessoas:
 Gostava de acompanhar você? De que jeito?
 Manias e brincadeiras:
-Lugar inicial desejado no jardim:
+Lugar inicial desejado no jardim (perto de quê, ou de quem):
 Lugares/objetos especiais:
 Fotos de referência para o desenho:
 Fotos e vídeos para publicar:
@@ -29,14 +29,20 @@ Registrar cachorro, tipo (foto/vídeo/texto), arquivo ou texto, descrição aces
 
 IDs serão estáveis, como `cachorro-01` e `lembranca-001`; não usar nome do arquivo como única identidade. Só cadastrar dados reais quando forem enviados. `dogs.json` e `memories.json` começam com listas vazias.
 
+## Posições no jardim
+
+O jardim é uma ilha no céu maior que a tela; a câmera acompanha o visitante. Posições são guardadas em unidades do mundo (hoje 3600 × 2800, com a ilha mais ou menos entre x 590–3080 e y 430–2310). Não é preciso saber números: basta descrever o lugar (“perto da árvore grande”, “na beira, olhando as nuvens”) e a posição é ajustada no cadastro. Com pelo menos 10 cachorros, vale pensar em cantinhos diferentes para cada um.
+
 ## Primeiro pacote de desenhos
 
 1. Um cachorro em uma pose parada.
 2. Uma árvore completa, com tronco/base identificáveis.
-3. Um personagem visitante em uma pose.
+3. Um personagem visitante em uma pose (de frente; depois costas e lado).
 4. Um pequeno conjunto de grama.
 
 Testar escala e perspectiva antes de pedir todos os quadros. Depois acrescentar frente/costas/esquerda/direita e 2–4 quadros de caminhada por direção, ajustando conforme o desenho funcionar. Não espelhar automaticamente marcas assimétricas do cachorro.
+
+Os pés (ou a base) de cada desenho são o ponto de referência: é por eles que o jogo decide quem fica na frente de quem e onde o corpo colide. A arte atual do jogo (visitante, árvores, nuvens, barranco) é provisória e serve só para testar tamanho e câmera.
 
 Desenhos digitalizados ou feitos digitalmente são aceitos. Guardar original em boa resolução e exportar PNG/WebP com transparência para teste. Manter quadro consistente e patas alinhadas. Preservar traços, cores e irregularidades do desenho infantil. Não há tamanho definitivo obrigatório de sprite nesta etapa.
 

@@ -1,55 +1,86 @@
 # Fases de desenvolvimento
 
-Atualizado em 04/12/2026. Uma fase só termina quando seus critérios forem verificados. Não há prazo estimado antes de observar o primeiro ciclo de trabalho.
+Atualizado em 06/12/2026. Uma fase só termina quando seus critérios forem verificados. Não há prazo estimado.
 
-Status: `[ ]` pendente; `[x]` concluído. Arte provisória é permitida e deve ser identificada. Conteúdo real pode chegar em qualquer fase sem obrigar a refazer as regras.
+Status: `[ ]` pendente; `[x]` concluído; `[~]` feito, mas falta a conferência indicada. Arte provisória é permitida e deve ser identificada. Conteúdo real pode chegar em qualquer fase sem obrigar a refazer as regras.
 
-## Fase 0 — Documentação e base
+## Como trabalhar uma tarefa
+
+1. Ler a tarefa, o aceite da fase e as seções do [SDD](SDD.md) citadas.
+2. Implementar o mínimo que cumpre o aceite; dados em `src/content/`, regras em `src/game/`.
+3. Rodar `pnpm check`, `pnpm test` e `pnpm build`, e abrir com `pnpm dev`.
+4. Marcar a tarefa e registrar a verificação no fim deste arquivo; atualizar o SDD se uma decisão ou comportamento mudou.
+
+## Visão geral
+
+| Fase | Objetivo | Estado |
+| --- | --- | --- |
+| 0 | Documentação e base | Concluída |
+| 1 | Caminhar pelo jardim | Concluída (falta só sua conferência no computador) |
+| 2 | Visita pelo celular | Próxima |
+| 3 | Primeiro cachorro de teste | — |
+| 4 | Uma interação completa | — |
+| 5 | Foto, vídeo e sorteio | — |
+| 6 | Muitos cachorros e conteúdo validado | — |
+| 7 | Primeiro cachorro real e arte | Depende dos desenhos do primo |
+| 8 | Jardim com identidade | — |
+| 9 | Publicar a primeira visita | — |
+| 10 | Melhorias contínuas | — |
+
+Primeira meta jogável: fases 1 a 4 — andar no computador e no celular até um cachorro de teste e abrir uma lembrança.
+
+## Fase 0 — Documentação e base ✅
 
 - [x] Consolidar o SDD vivo e separar decisões de propostas.
 - [x] Criar este plano e o guia de conteúdo/arte.
 - [x] Criar projeto TypeScript + Phaser + Vite com uma cena provisória.
 - [x] Criar cadastros vazios para cachorros e lembranças.
-- [ ] Instalar dependências e registrar lockfile.
-- [ ] Executar verificação de tipos e build.
-- [ ] Abrir a base no navegador e verificar a inicialização.
+- [x] Instalar dependências e registrar lockfile (`pnpm-lock.yaml`).
+- [x] Executar verificação de tipos e build.
+- [x] Abrir a base no navegador e verificar a inicialização.
 
-Aceite: instruções reproduzíveis, build sem erro e cena inicial visível. A base ainda não deve ser chamada de jogo funcional.
+Aceite: instruções reproduzíveis, build sem erro e cena inicial visível.
 
-## Fase 1 — Caminhar pelo terreno
+## Fase 1 — Caminhar pelo jardim ✅
 
-Depende da fase 0. Não depende dos desenhos finais.
+Reformulada em 06/12/2026 (decisões D11–D13): a primeira versão funcionava, mas era um retângulo fixo do tamanho da tela, minúsculo no celular e sem espaço para 10+ cachorros.
 
-- [ ] 1.1 Desenhar grama, terra e limites provisórios.
-- [ ] 1.2 Adicionar personagem provisório na posição inicial.
-- [ ] 1.3 Implementar WASD com velocidade independente do FPS.
-- [ ] 1.4 Normalizar diagonal para não andar mais rápido.
-- [ ] 1.5 Impedir saída do terreno.
-- [ ] 1.6 Parar movimento ao perder foco.
+- [x] 1.1 Ilha de formato orgânico num mundo maior que a tela, com barranco e nuvens em volta (provisórios).
+- [x] 1.2 Câmera acompanha o visitante e para nos limites do mundo; perto da borda aparece o céu.
+- [x] 1.3 Jogo ocupa a tela inteira, adapta-se a celular em pé/deitado e a computador; enquadramento pelo lado menor da tela; desenho em até 2× em telas densas.
+- [x] 1.4 Visitante provisório no ponto inicial, virado para a direção do movimento, com balanço simples de passo.
+- [x] 1.5 WASD (e setas como alternativa) com velocidade independente do FPS e diagonal normalizada.
+- [x] 1.6 Área caminhável pelo formato da ilha, com margem da borda; troncos de árvores de teste sólidos; deslize em bordas e troncos.
+- [x] 1.7 Profundidade pelos pés: visitante passa atrás das copas.
+- [x] 1.8 Parar movimento ao perder foco, ocultar a aba ou sair do jardim; aviso “clique no jardim para começar” e dica de controles que some ao andar.
+- [x] 1.9 Corrigir a suavização de tempo do Phaser que deixava o visitante lento a 30 FPS.
+- [~] 1.10 Conferência do autor: abrir com `pnpm dev` no próprio computador e caminhar até as bordas e árvores.
 
-Aceite: caminhar com WASD, respeitar limites e recarregar no ponto inicial. Testar matemática de movimento/diagonal e fazer teste manual do foco.
+Aceite: caminhar com WASD/setas, respeitar bordas e troncos, câmera acompanhando, tela inteira em qualquer formato e recarregar no ponto inicial. Verificado por testes automáticos e em navegador (computador 1280×800 e celular emulado em pé e deitado); falta 1.10.
 
 ## Fase 2 — Visita pelo celular
 
-Depende da fase 1.
+Depende da fase 1. Tela inteira, áreas seguras e orientação já foram resolvidas na fase 1.
 
-- [ ] 2.1 Adicionar controle no canto inferior com área de toque confortável.
-- [ ] 2.2 Tratar soltar dedo, cancelar toque e perder foco.
-- [ ] 2.3 Ajustar tela, áreas seguras e orientação.
-- [ ] 2.4 Permitir toque de interação sem conflito com movimento.
+- [ ] 2.1 Controle analógico no canto inferior (aparece onde o polegar toca, dentro da metade inferior), com área de toque confortável e direção proporcional.
+- [ ] 2.2 Tratar soltar o dedo, cancelar o toque, segundo dedo, perder foco e girar a tela sem direção presa.
+- [ ] 2.3 Trocar o aviso “controle por toque chega na próxima etapa” por uma dica curta de como andar.
+- [ ] 2.4 Garantir que tocar fora do controle fique livre para interagir (preparação da fase 4).
+- [ ] 2.5 Escolher e registrar o aparelho de referência; medir FPS e tempo até conseguir andar.
 
-Aceite: andar no celular sem rolagem acidental nem direção presa; registrar aparelho/navegador usados. Emulação não substitui a conferência em aparelho real.
+Aceite: andar no celular sem rolagem, zoom acidental nem direção presa; registrar aparelho/navegador usados. Emulação não substitui a conferência em aparelho real.
 
 ## Fase 3 — Primeiro cachorro de teste
 
 Depende da fase 1; validar toque após a fase 2.
 
-- [ ] 3.1 Criar cachorro provisório claramente marcado como teste.
+- [ ] 3.1 Criar cachorro provisório claramente marcado como teste, cadastrado em `dogs.json`.
 - [ ] 3.2 Usar posição inicial configurável e fixa por nova sessão.
-- [ ] 3.3 Alternar passeio e pausa com durações variáveis.
-- [ ] 3.4 Respeitar terreno e primeiro obstáculo.
+- [ ] 3.3 Alternar passeio e pausa com durações variáveis, decididas em intervalos (não a cada quadro).
+- [ ] 3.4 Escolher destinos caminháveis e mover com a mesma área caminhável do visitante (`createWalkable`).
 - [ ] 3.5 Implementar aproximação/acompanhamento com distância mínima.
-- [ ] 3.6 Retomar passeio e recuperar situações de bloqueio.
+- [ ] 3.6 Retomar passeio e recuperar situações de bloqueio sem teletransporte visível.
+- [ ] 3.7 Profundidade pelos pés também para o cachorro (passa atrás de copas e do visitante).
 
 Aceite: observar vários ciclos sem atravessar obstáculos nem perseguir um ponto inalcançável indefinidamente. Testar transições com tempo/aleatoriedade controlados.
 
@@ -80,59 +111,72 @@ Depende da fase 4.
 
 Aceite: foto, vídeo e texto funcionam; aba de rede confirma ausência de download de vídeos na entrada. Testar seleção, isolamento por cachorro, esgotamento e fallback de contexto.
 
-## Fase 6 — Primeiro cachorro real e arte
+## Fase 6 — Muitos cachorros e conteúdo validado
+
+Nova em 06/12/2026: o jardim terá pelo menos 10 cachorros. Depende das fases 3 e 5.
+
+- [ ] 6.1 Validar `garden.json`, `dogs.json` e `memories.json` nos testes: campos obrigatórios, IDs únicos, posições caminháveis, lembranças apontando para cachorros existentes. Cadastro inválido faz `pnpm test` falhar com mensagem clara.
+- [ ] 6.2 Teste de carga com 12 cachorros de teste passeando ao mesmo tempo; medir FPS no aparelho de referência.
+- [ ] 6.3 Planejar o mapa com o autor: regiões, lugares favoritos e posições iniciais; ajustar o tamanho da ilha se faltar espaço.
+- [ ] 6.4 Cachorros não se sobrepõem nem se aglomeram no mesmo ponto.
+
+Aceite: 12 cachorros sem queda abaixo de 30 FPS no aparelho de referência; um cadastro errado é barrado antes de publicar.
+
+## Fase 7 — Primeiro cachorro real e arte
 
 Depende do fluxo básico e do primeiro material do autor/primo.
 
-- [ ] 6.1 Cadastrar nome, apresentação, posição e perfil reais.
-- [ ] 6.2 Importar um sprite de teste baseado no desenho autorizado.
-- [ ] 6.3 Ajustar escala, alinhamento, colisão e profundidade.
-- [ ] 6.4 Acrescentar animações gradualmente.
-- [ ] 6.5 Associar primeiras lembranças reais.
-- [ ] 6.6 Conferir com o autor se o jeito do cachorro faz sentido.
+- [ ] 7.1 Cadastrar nome, apresentação, posição e perfil reais.
+- [ ] 7.2 Importar um sprite de teste baseado no desenho autorizado.
+- [ ] 7.3 Ajustar escala, alinhamento pelos pés, colisão e profundidade.
+- [ ] 7.4 Trocar o visitante provisório (`src/game/visitor.ts`) pelo sprite do visitante.
+- [ ] 7.5 Acrescentar animações gradualmente.
+- [ ] 7.6 Associar primeiras lembranças reais.
+- [ ] 7.7 Conferir com o autor se o jeito do cachorro faz sentido; revisar o enquadramento da câmera com os sprites reais.
 
 Aceite: primeiro cachorro reconhecível e conteúdo correto, sem depender de editar a lógica compartilhada. Repetir este ciclo para cada cachorro novo.
 
-## Fase 7 — Jardim com identidade
+## Fase 8 — Jardim com identidade
 
 Depende do movimento e do padrão visual testado.
 
-- [ ] 7.1 Substituir grama, terra, árvores e nuvens por arte do projeto.
-- [ ] 7.2 Ordenar desenho pela posição dos pés/base.
-- [ ] 7.3 Animar conjuntos de grama atravessados sem acumular efeitos.
-- [ ] 7.4 Acrescentar primeiro objeto ou lugar com lembrança contextual.
-- [ ] 7.5 Acrescentar efeitos sonoros opcionais, se aprovados pelo autor.
+- [ ] 8.1 Substituir grama, terra, árvores, barranco e nuvens por arte do projeto.
+- [ ] 8.2 Animar conjuntos de grama atravessados sem acumular efeitos.
+- [ ] 8.3 Acrescentar primeiro objeto ou lugar com lembrança contextual.
+- [ ] 8.4 Acrescentar efeitos sonoros opcionais, se aprovados pelo autor.
 
-Aceite: caminhar atrás de copas e respeitar troncos; objetos especiais têm resposta clara; efeitos não atrapalham toque, leitura ou redução de movimento.
+Aceite: caminhar atrás de copas e respeitar troncos com a arte final; objetos especiais têm resposta clara; efeitos não atrapalham toque, leitura ou redução de movimento.
 
-## Fase 8 — Publicar a primeira visita
+## Fase 9 — Publicar a primeira visita
 
 Depende de um ciclo completo jogável. Não exige todos os cachorros/artes prontos.
 
-- [ ] 8.1 Criar/conectar repositório GitHub exclusivo do projeto.
-- [ ] 8.2 Configurar preview e produção na Pages.
-- [ ] 8.3 Preparar R2, domínio de mídia e cache para as cópias publicáveis.
-- [ ] 8.4 Publicar mídias antes de referenciá-las nos cadastros.
-- [ ] 8.5 Configurar HTTPS, headers e permissões de publicação.
-- [ ] 8.6 Verificar referências, erros de carregamento e backup dos originais.
-- [ ] 8.7 Medir download inicial, tempo de entrada e FPS em aparelho registrado.
-- [ ] 8.8 Testar rollback sem quebrar mídia existente.
+- [ ] 9.1 Criar/conectar repositório GitHub exclusivo do projeto.
+- [ ] 9.2 Configurar preview e produção na Pages.
+- [ ] 9.3 Preparar R2, domínio de mídia e cache para as cópias publicáveis.
+- [ ] 9.4 Publicar mídias antes de referenciá-las nos cadastros.
+- [ ] 9.5 Configurar HTTPS, headers e permissões de publicação.
+- [ ] 9.6 Verificar referências, erros de carregamento e backup dos originais.
+- [ ] 9.7 Medir download inicial, tempo de entrada e FPS em aparelho registrado.
+- [ ] 9.8 Testar rollback sem quebrar mídia existente.
 
 Aceite: link público abre visita funcional; não há segredo no build; falha de uma mídia permite continuar; medições registradas e comparadas com as metas do SDD.
 
-## Fase 9 — Melhorias contínuas
+## Fase 10 — Melhorias contínuas
 
-- [ ] Acrescentar cachorros um por vez, seguindo o ciclo da fase 6.
+- [ ] Acrescentar cachorros um por vez, seguindo o ciclo da fase 7.
 - [ ] Acrescentar/otimizar lembranças e conferir vínculos.
 - [ ] Ajustar personalidades a partir das observações do autor.
 - [ ] Revisar dependências, uso de armazenamento e backup periodicamente.
 
-Aceite por atualização: conteúdo validado, fluxo principal preservado, registro do que mudou. Nenhum prazo ou automação recorrente foi configurado.
+Aceite por atualização: conteúdo validado, fluxo principal preservado, registro do que mudou.
 
 ## Registro de execução
 
 | Data | Entrega | Verificação | Limitações |
 | --- | --- | --- | --- |
 | 04/12/2026 | Documentação inicial e arquivos da base | Cinco JSON válidos e links locais dos quatro documentos conferidos com Node.js | Instalação interrompida após falhas de download; sem lockfile; tipos/build/browser não verificados |
+| 05/12/2026 | Instalação concluída e primeira versão da fase 1 (retângulo fixo, WASD, limites) | Com Node 24 e pnpm 11 a partir do lockfile: `check` sem erros, 5 testes passando, build igual ao `dist/` existente; cena aberta em Chrome sem erros | Mundo do tamanho da tela; no celular o jogo ficava com 358 px de largura |
+| 06/12/2026 | Fase 1 reformulada (ilha, câmera, tela inteira, colisão, profundidade, setas) | `pnpm check` sem erros; 14 testes passando; build de ~362 KB comprimidos; Chrome em 1280×800 e celular emulado 390×844 e 844×390 (3×): sem erros, câmera seguindo, barranco e céu na borda, tronco sólido, visitante atrás da copa, dica de controles aparece ao focar e some ao andar | Chrome sem placa de vídeo (FPS não representativo); sem aparelho real; falta a conferência 1.10 do autor |
 
-Próxima tarefa imediata: concluir instalação e verificações da fase 0. Depois: **1.1 — desenhar grama, terra e limites provisórios**. A cena atual contém somente formas de referência e não conclui essa tarefa.
+Próxima tarefa: **1.10 — sua conferência no computador**, depois **2.1 — controle analógico no celular**.
