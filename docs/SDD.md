@@ -1,6 +1,6 @@
 # SDD — Jardim de Memórias
 
-Versão: 0.4.0  
+Versão: 0.4.1  
 Atualizado em: 07/12/2026  
 Estado: fases 1 a 3 concluídas (caminhar no computador e no celular; um cachorro de teste passeia e acompanha); próxima etapa é a primeira interação (brilho e lembrança)  
 Nome do projeto: provisório
@@ -93,12 +93,14 @@ Implementado na fase 3 (`src/game/dog.ts`), com três estados: descansando, pass
 | Campo | Significado |
 | --- | --- |
 | `speed` | Velocidade passeando (o visitante anda a 160) |
-| `followSpeed` | Velocidade acompanhando; um pouco abaixo do visitante para ele ficar levemente para trás, sem perder o visitante numa caminhada normal |
+| `followSpeed` | Velocidade acompanhando (um trote). Fica abaixo da do visitante (160) para que, andando sem parar, ele consiga despistar o cachorro aos poucos |
 | `restMs`, `wanderMs` | Faixas `[mínimo, máximo]` em milissegundos; a duração é sorteada a cada vez |
 | `wanderRadius` | Distância máxima de onde nasceu para escolher destinos de passeio |
 | `approachRadius` | Se o visitante chega a essa distância, o cachorro passa a acompanhar |
 | `followDistance` | Distância que mantém do visitante; nunca encosta |
 | `loseInterestRadius` | Se o visitante passa dessa distância, o cachorro desiste e volta a descansar |
+| `followMs` | Por quanto tempo acompanha antes de cansar e voltar a descansar (faixa sorteada) |
+| `cooldownMs` | Depois de parar de acompanhar, por quanto tempo ignora o visitante, para não grudar de novo na hora (faixa sorteada) |
 | `footRadius` | Base dos pés, para colisão |
 
 Se o cachorro fica 1,2 s sem avançar rumo ao destino (um obstáculo no caminho), escolhe outro destino. O sorteio de cada cachorro é semeado pelo id, então o jeito de passear se repete entre sessões. Quando houver perfis reais, “acompanha sempre”, “só às vezes” ou “nunca” podem virar mais um campo; hoje todo cachorro acompanha quem chega perto.
@@ -219,6 +221,7 @@ Propostas a validar durante o protótipo: pausa ao abrir lembrança; raio de int
 | 04/12/2026 | 0.1.0 | Consolidação das decisões da conversa, arquitetura, requisitos e plano incremental. |
 | 06/12/2026 | 0.2.0 | Decisões D11–D13 (jardim maior que a tela com câmera, tela inteira adaptável, arte provisória simples). Fase 1 reformulada e concluída: ilha em formato orgânico, área caminhável compartilhável, troncos sólidos, profundidade, enquadramento por tamanho de tela, setas. Estado dos requisitos e módulos documentados. |
 | 06/12/2026 | 0.3.0 | Fase 1 aprovada pelo autor. Fase 2 concluída: manche de toque proporcional (`src/game/touch.ts`), combinado com o teclado; `stepFor` passa a tratar a direção como intensidade de 0 a 1 em vez de sempre normalizar para velocidade máxima. Falta medir num aparelho de celular real (RF03, item 2.5 do FASES). |
+| 07/12/2026 | 0.4.1 | Correção relatada pelo autor: com o trote quase igual à velocidade do visitante, o cachorro nunca desistia de acompanhar. Agora ele cansa depois de `followMs`, ignora o visitante por `cooldownMs`, e o trote caiu de 150 para 135. |
 | 07/12/2026 | 0.4.0 | Fase 2 conferida pelo autor num celular real. Fase 3 concluída: primeiro cachorro de teste com descanso, passeio, acompanhamento e recuperação de bloqueio; perfil de comportamento documentado; RF06–RF08 implementados. |
 
 ## Referências técnicas

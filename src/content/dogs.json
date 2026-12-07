@@ -8,14 +8,16 @@
     "sprite": "provisional",
     "behavior": {
       "speed": 90,
-      "followSpeed": 150,
+      "followSpeed": 135,
       "footRadius": 14,
       "restMs": [1500, 4000],
       "wanderMs": [2000, 5000],
       "wanderRadius": 260,
       "approachRadius": 160,
       "loseInterestRadius": 420,
-      "followDistance": 70
+      "followDistance": 70,
+      "followMs": [8000, 15000],
+      "cooldownMs": [6000, 12000]
     }
   }
 ]

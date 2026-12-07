@@ -21,6 +21,10 @@ export interface DogBehavior {
   loseInterestRadius: number;
   /** Distância que o cachorro tenta manter do visitante enquanto acompanha. */
   followDistance: number;
+  /** Quanto tempo acompanha antes de cansar (faixa sorteada, ms). */
+  followMs: readonly number[];
+  /** Depois de parar de acompanhar, quanto tempo ignora o visitante (faixa sorteada, ms). */
+  cooldownMs: readonly number[];
 }
 
 export interface DogConfig {
@@ -39,7 +43,8 @@ function between([min, max]: readonly number[], random: () => number): number {
 /**
  * Cachorro autônomo. Alterna descanso e passeio por pontos caminháveis perto de onde nasceu,
  * decidido em intervalos (nunca recalcula a cada quadro). Se o visitante chega perto, passa a
- * acompanhar mantendo distância; quando o visitante se afasta, volta ao ciclo de descanso/passeio.
+ * acompanhar mantendo distância por um tempo; quando cansa ou o visitante se afasta, volta ao ciclo de
+ * descanso/passeio e fica um tempo sem dar atenção, para não grudar de novo na mesma hora.
  * Usa a mesma área caminhável do visitante — desliza em troncos e bordas do mesmo jeito.
  */
 export class Dog {
@@ -55,6 +60,10 @@ export class Dog {
   private destination: Point;
   private stuckMs = 0;
   private lastPosition: Point;
+  /** Tempo restante de acompanhamento. */
+  private followLeftMs = 0;
+  /** Tempo restante ignorando o visitante. */
+  private ignoreMs = 0;
 
   constructor(config: DogConfig, walkable: Walkable, random: () => number = Math.random) {
     this.id = config.id;
@@ -72,10 +81,14 @@ export class Dog {
   update(deltaMs: number, visitor: Point): Point {
     const distanceToVisitor = Math.hypot(this.position.x - visitor.x, this.position.y - visitor.y);
 
-    if (this.state !== 'following' && distanceToVisitor <= this.behavior.approachRadius) {
+    this.ignoreMs = Math.max(0, this.ignoreMs - deltaMs);
+
+    if (this.state !== 'following' && this.ignoreMs === 0 && distanceToVisitor <= this.behavior.approachRadius) {
       this.state = 'following';
-    } else if (this.state === 'following' && distanceToVisitor > this.behavior.loseInterestRadius) {
-      this.startResting();
+      this.followLeftMs = between(this.behavior.followMs, this.random);
+    } else if (this.state === 'following') {
+      this.followLeftMs -= deltaMs;
+      if (this.followLeftMs <= 0 || distanceToVisitor > this.behavior.loseInterestRadius) this.stopFollowing();
     }
 
     if (this.state === 'resting') {
@@ -96,6 +109,11 @@ export class Dog {
     this.moveToward(target, deltaMs);
     this.trackStuck(target, deltaMs);
     return this.position;
+  }
+
+  private stopFollowing(): void {
+    this.startResting();
+    this.ignoreMs = between(this.behavior.cooldownMs, this.random);
   }
 
   private startResting(): void {

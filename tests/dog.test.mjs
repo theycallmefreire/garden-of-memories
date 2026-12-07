@@ -33,6 +33,9 @@ test('cadastro de cachorros: ids únicos, cachorro de teste marcado, nascimento 
     assert.ok(b.restMs[0] <= b.restMs[1] && b.wanderMs[0] <= b.wanderMs[1], `${dog.id}: faixas invertidas`);
     assert.ok(b.followDistance < b.approachRadius && b.approachRadius < b.loseInterestRadius, `${dog.id}: raios fora de ordem`);
     assert.ok((b.followSpeed ?? b.speed) >= b.speed, `${dog.id}: acompanhar não pode ser mais lento que passear`);
+    for (const key of ['followMs', 'cooldownMs']) {
+      assert.ok(Array.isArray(b[key]) && b[key].length === 2 && b[key][0] > 0 && b[key][0] <= b[key][1], `${dog.id}: ${key} inválido`);
+    }
   }
   assert.ok(dogs.some((d) => d.test === true), 'o cachorro provisório precisa estar marcado como teste');
 });
@@ -116,17 +119,42 @@ test('acompanha o visitante andando e volta a passear quando ele se afasta', () 
   assert.ok(wandered, 'deveria voltar a passear');
 });
 
-test('visitante caminhando em velocidade normal por 4 s: o cachorro continua acompanhando', () => {
+test('visitante andando sem parar em velocidade normal acaba despistando o cachorro', () => {
   const dog = new Dog(config, walkableFor(config), seeded(11));
   let visitor = { x: config.spawn.x + 100, y: config.spawn.y };
   for (let frame = 0; frame < 60; frame++) dog.update(1000 / 60, visitor);
-  for (let frame = 0; frame < 60 * 4; frame++) {
-    visitor = { x: visitor.x - 160 / 60, y: visitor.y };
-    dog.update(1000 / 60, visitor);
-  }
-  const d = Math.hypot(dog.position.x - visitor.x, dog.position.y - visitor.y);
   assert.equal(dog.state, 'following');
-  assert.ok(d < config.behavior.followDistance + 60, `ficou para trás: ${d.toFixed(1)}`);
+  const lag = 160 - (config.behavior.followSpeed ?? config.behavior.speed);
+  assert.ok(lag >= 15, 'o trote precisa ser visivelmente mais lento que o visitante');
+  // Ida e volta numa linha reta dentro da ilha, a 160/s, até o cachorro desistir (máx. 30 s).
+  let dir = -1;
+  let frames = 0;
+  while (dog.state === 'following' && frames < 60 * 30) {
+    visitor = { x: visitor.x + (dir * 160) / 60, y: visitor.y };
+    if (visitor.x < 1000 || visitor.x > 2700) dir = -dir;
+    dog.update(1000 / 60, visitor);
+    frames++;
+  }
+  assert.notEqual(dog.state, 'following', 'nunca desistiu');
+});
+
+test('acompanhando parado: cansa depois do tempo sorteado, ignora o visitante um tempo e depois volta a seguir', () => {
+  const b = config.behavior;
+  const dog = new Dog(config, walkableFor(config), seeded(4));
+  const visitor = { x: config.spawn.x + 100, y: config.spawn.y };
+  let frames = 0;
+  dog.update(1000 / 60, visitor);
+  assert.equal(dog.state, 'following');
+  while (dog.state === 'following' && frames < 60 * 60) { dog.update(1000 / 60, visitor); frames++; }
+  const followedMs = (frames * 1000) / 60;
+  assert.ok(followedMs >= b.followMs[0] - 50 && followedMs <= b.followMs[1] + 50, `acompanhou ${followedMs.toFixed(0)} ms`);
+
+  // Logo depois de cansar, mesmo com o visitante do lado, não volta a seguir antes do mínimo do descanso de atenção.
+  let ignored = 0;
+  while (dog.state !== 'following' && ignored < 60 * 60) { dog.update(1000 / 60, visitor); ignored++; }
+  const ignoredMs = (ignored * 1000) / 60;
+  assert.ok(ignoredMs >= b.cooldownMs[0] - 50, `voltou a seguir cedo demais: ${ignoredMs.toFixed(0)} ms`);
+  assert.equal(dog.state, 'following', 'deveria voltar a seguir depois do intervalo');
 });
 
 test('parado no lugar de acompanhar, não treme', () => {
