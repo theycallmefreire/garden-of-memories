@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
+import dogsData from '../content/dogs.json';
 import garden from '../content/garden.json';
 import { KeyboardControls } from './controls';
+import { Dog, type DogConfig } from './dog';
+import { ProvisionalDog } from './dogVisual';
 import { moveVisitor } from './movement';
 import { createWalkable, distanceToOutline, insideOutline, smoothOutline } from './terrain';
 import { TouchControls } from './touch';
@@ -8,12 +11,9 @@ import { viewZoom } from './view';
 import { ProvisionalVisitor } from './visitor';
 
 const outline = smoothOutline(garden.island.outline);
-const walkable = createWalkable(
-  outline,
-  garden.island.edgeMargin,
-  garden.visitor.footRadius,
-  garden.trees.map((tree) => ({ x: tree.x, y: tree.y, radius: tree.trunkRadius })),
-);
+const trunks = garden.trees.map((tree) => ({ x: tree.x, y: tree.y, radius: tree.trunkRadius }));
+const walkable = createWalkable(outline, garden.island.edgeMargin, garden.visitor.footRadius, trunks);
+const dogs: DogConfig[] = dogsData;
 
 /** Cena do jardim. Toda a arte daqui é PROVISÓRIA e será trocada pelos desenhos do projeto. */
 export class GardenScene extends Phaser.Scene {
@@ -21,6 +21,7 @@ export class GardenScene extends Phaser.Scene {
   private keyboard!: KeyboardControls;
   private touch!: TouchControls;
   private host!: HTMLElement;
+  private dogs: { dog: Dog; visual: ProvisionalDog }[] = [];
 
   constructor() {
     super('garden');
@@ -39,6 +40,17 @@ export class GardenScene extends Phaser.Scene {
 
     this.visitor = new ProvisionalVisitor(this, garden.visitor.spawn);
     this.visitor.update({ x: 0, y: 0 });
+
+    // Cada cachorro nasce sempre no mesmo lugar (D07). O sorteio de passeio é semeado pelo id,
+    // então o mesmo cachorro tende a repetir o jeito de passear — útil para testar.
+    this.dogs = dogs.map((config) => {
+      const rng = new Phaser.Math.RandomDataGenerator([garden.decoration.seed, config.id]);
+      const dogWalkable = createWalkable(outline, garden.island.edgeMargin, config.behavior.footRadius, trunks);
+      const dog = new Dog(config, dogWalkable, () => rng.frac());
+      const visual = new ProvisionalDog(this, dog.position);
+      visual.update({ x: 0, y: 0 });
+      return { dog, visual };
+    });
 
     const camera = this.cameras.main;
     camera.setBounds(0, 0, garden.world.width, garden.world.height);
@@ -68,6 +80,13 @@ export class GardenScene extends Phaser.Scene {
     const step = { x: next.x - before.x, y: next.y - before.y };
     this.visitor.update(step);
     if (step.x !== 0 || step.y !== 0) this.host.classList.add('walked');
+
+    for (const { dog, visual } of this.dogs) {
+      const was = { ...dog.position };
+      dog.update(Math.min(delta, 50), next);
+      visual.root.setPosition(dog.position.x, dog.position.y);
+      visual.update({ x: dog.position.x - was.x, y: dog.position.y - was.y });
+    }
   }
 
   /** O jogo é desenhado em resolução própria (até 2x); o zoom compensa para manter o tamanho na tela. */

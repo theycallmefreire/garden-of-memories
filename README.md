@@ -10,9 +10,9 @@ Jogo web de visita individual a um jardim no céu, em homenagem aos cachorros do
 
 ## Estado atual
 
-Fase 1 concluída em 06/12/2026: dá para caminhar por uma ilha no céu maior que a tela, com a câmera acompanhando o visitante. O jogo ocupa a tela inteira no computador e no celular, a borda e os troncos são sólidos, e o visitante passa atrás das copas. Toda a arte é provisória e será trocada pelos desenhos do primo do autor.
+Fases 1 a 3 concluídas em 07/12/2026: dá para caminhar por uma ilha no céu maior que a tela, no computador (WASD ou setas) e no celular (arrastando o dedo na metade de baixo da tela), com a câmera acompanhando o visitante. Um cachorro **de teste** passeia pelo jardim, descansa e acompanha o visitante quando ele chega perto. Toda a arte é provisória e será trocada pelos desenhos do primo do autor.
 
-Ainda não existem cachorros, lembranças nem controle por toque. No celular a tela aparece corretamente, mas só será possível andar depois da fase 2. Nenhum conteúdo real foi inventado ou publicado.
+Ainda não existem cachorros reais nem lembranças. Nenhum conteúdo real foi inventado ou publicado.
 
 ## Desenvolvimento
 
@@ -31,12 +31,12 @@ pnpm dev        # desenvolvimento local em http://127.0.0.1:5173
 
 ```sh
 pnpm check      # verifica os tipos
-pnpm test       # testes de movimento, colisão, câmera e cadastro do jardim
+pnpm test       # testes de movimento, colisão, câmera, toque, cachorros e cadastros
 pnpm build      # verifica os tipos e gera dist/
 pnpm preview    # serve dist/ localmente; não é servidor de produção
 ```
 
-Controles no computador: clique no jardim e use **W A S D** ou as **setas**.
+Controles no computador: clique no jardim e use **W A S D** ou as **setas**. No celular: toque e arraste na metade de baixo da tela.
 
 Se `pnpm install` falhar no Windows por restrição de symlinks, a alternativa usada em 04/12/2026 foi `pnpm install --node-linker=hoisted --config.package-import-method=copy` (copia os pacotes em vez de criar links).
 
@@ -51,7 +51,10 @@ src/game/movement.ts     Passo independente do FPS e deslize em obstáculos
 src/game/controls.ts     Teclado (WASD e setas)
 src/game/view.ts         Zoom pelo tamanho da tela e limite de resolução
 src/game/visitor.ts      Visitante provisório; será trocado por sprite
-src/content/             garden.json (mapa), dogs.json e memories.json (ainda vazios)
+src/game/touch.ts        Manche de toque do celular
+src/game/dog.ts          Comportamento dos cachorros (descansar, passear, acompanhar)
+src/game/dogVisual.ts    Cachorro provisório; será trocado por sprite
+src/content/             garden.json (mapa), dogs.json (cachorros; hoje só o de teste) e memories.json (vazio)
 src/styles.css           Tela inteira e textos sobrepostos ao jogo
 rodar-jogo.cmd           Atalho para rodar o jogo no Windows sem instalar o Node
 tools/                   Node.js portátil usado pelo atalho (ignorado pelo Git)

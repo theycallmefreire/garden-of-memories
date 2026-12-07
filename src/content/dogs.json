@@ -1,1 +1,21 @@
-[]
+[
+  {
+    "id": "cachorro-teste-01",
+    "name": "Rascunho",
+    "test": true,
+    "description": "Cachorro de teste para validar o passeio e o acompanhamento. Será substituído por um cachorro real quando o autor fornecer o cadastro.",
+    "spawn": { "x": 2080, "y": 1560 },
+    "sprite": "provisional",
+    "behavior": {
+      "speed": 90,
+      "followSpeed": 150,
+      "footRadius": 14,
+      "restMs": [1500, 4000],
+      "wanderMs": [2000, 5000],
+      "wanderRadius": 260,
+      "approachRadius": 160,
+      "loseInterestRadius": 420,
+      "followDistance": 70
+    }
+  }
+]

@@ -1,8 +1,8 @@
 # SDD — Jardim de Memórias
 
-Versão: 0.3.0  
-Atualizado em: 06/12/2026  
-Estado: fases 1 e 2 concluídas (caminhar no computador e no celular); próxima etapa é o primeiro cachorro de teste  
+Versão: 0.4.0  
+Atualizado em: 07/12/2026  
+Estado: fases 1 a 3 concluídas (caminhar no computador e no celular; um cachorro de teste passeia e acompanha); próxima etapa é a primeira interação (brilho e lembrança)  
 Nome do projeto: provisório
 
 ## 1. Propósito
@@ -64,12 +64,12 @@ Sessão significa uma execução da página. Esconder e reabrir a aba não reini
 | --- | --- | --- | --- |
 | RF01 | Carregar a visita sem cadastro | Abrir link sem autenticação e entrar no jardim | Implementado localmente |
 | RF02 | Mover o personagem com WASD | Movimento consistente em velocidades de renderização diferentes | Implementado e testado |
-| RF03 | Exibir controle móvel no canto inferior | Mover e tocar em um cachorro sem comandos presos ou rolagem acidental | Implementado (manche na metade de baixo da tela, direção proporcional); falta medir num aparelho real |
+| RF03 | Exibir controle móvel no canto inferior | Mover e tocar em um cachorro sem comandos presos ou rolagem acidental | Implementado e conferido pelo autor num celular real (manche na metade de baixo da tela, direção proporcional); tocar no cachorro chega na fase 4 |
 | RF04 | Respeitar terreno e obstáculos | Não atravessar bordas, troncos ou obstáculos sólidos | Borda e troncos implementados; outros obstáculos chegam com o mapa |
 | RF05 | Animar grama atravessada | Resposta curta e reutilizada; não criar animações ilimitadas sobrepostas | Pendente |
-| RF06 | Instanciar cachorros em posições fixas | Duas novas sessões começam com as mesmas posições configuradas | Pendente |
-| RF07 | Passear e pausar naturalmente | Cachorros alternam ações sem atravessar obstáculos | Pendente |
-| RF08 | Acompanhar visitante conforme perfil | Manter distância e retomar passeio ao encerrar acompanhamento | Pendente |
+| RF06 | Instanciar cachorros em posições fixas | Duas novas sessões começam com as mesmas posições configuradas | Implementado e testado (cachorro de teste) |
+| RF07 | Passear e pausar naturalmente | Cachorros alternam ações sem atravessar obstáculos | Implementado e testado (cachorro de teste) |
+| RF08 | Acompanhar visitante conforme perfil | Manter distância e retomar passeio ao encerrar acompanhamento | Implementado e testado (cachorro de teste); perfis reais pendentes |
 | RF09 | Indicar cachorro próximo | Brilho/contorno e indicação acessível dentro do raio de interação | Pendente |
 | RF10 | Abrir lembrança por clique/toque | Fora do raio, não abrir; dentro, resolver apenas um alvo | Pendente |
 | RF11 | Exibir foto, vídeo e texto | Painel legível, fechável e sem executar HTML do conteúdo | Pendente |
@@ -88,6 +88,21 @@ Usar decisões em intervalos e animação por quadro; não recalcular rotas de t
 
 Cachorros usam a mesma área caminhável do visitante (`createWalkable` em `src/game/terrain.ts`): base circular dos pés, distância mínima da borda e troncos sólidos. Um cachorro só precisa decidir para onde ir; deslizar em obstáculos já está resolvido.
 
+Implementado na fase 3 (`src/game/dog.ts`), com três estados: descansando, passeando e acompanhando. O estado “aproximar-se” ficou dentro de “acompanhar” (o cachorro vai até a distância de acompanhamento); “interagir” chega na fase 4. Parâmetros por cachorro, em `dogs.json` → `behavior`:
+
+| Campo | Significado |
+| --- | --- |
+| `speed` | Velocidade passeando (o visitante anda a 160) |
+| `followSpeed` | Velocidade acompanhando; um pouco abaixo do visitante para ele ficar levemente para trás, sem perder o visitante numa caminhada normal |
+| `restMs`, `wanderMs` | Faixas `[mínimo, máximo]` em milissegundos; a duração é sorteada a cada vez |
+| `wanderRadius` | Distância máxima de onde nasceu para escolher destinos de passeio |
+| `approachRadius` | Se o visitante chega a essa distância, o cachorro passa a acompanhar |
+| `followDistance` | Distância que mantém do visitante; nunca encosta |
+| `loseInterestRadius` | Se o visitante passa dessa distância, o cachorro desiste e volta a descansar |
+| `footRadius` | Base dos pés, para colisão |
+
+Se o cachorro fica 1,2 s sem avançar rumo ao destino (um obstáculo no caminho), escolhe outro destino. O sorteio de cada cachorro é semeado pelo id, então o jeito de passear se repete entre sessões. Quando houver perfis reais, “acompanha sempre”, “só às vezes” ou “nunca” podem virar mais um campo; hoje todo cachorro acompanha quem chega perto.
+
 Cada cachorro terá identificador estável e posição inicial própria. Desconexão não afeta a simulação já carregada, mas novas mídias podem não estar disponíveis. Ausência de um perfil real não autoriza inventar personalidade: apenas personagens de teste explicitamente identificados poderão ser usados no protótipo.
 
 ## 7. Conteúdo e dados
@@ -97,7 +112,7 @@ Separar conteúdo da lógica. Cadastros em JSON:
 | Arquivo | Conteúdo |
 | --- | --- |
 | garden.json | Tamanho do mundo, enquadramento da câmera, visitante (ponto inicial, velocidade, base dos pés), contorno da ilha, manchas de terra, árvores e quantidade de decoração |
-| dogs.json | Identificador, nome, apresentação, posição, perfil e referência de sprite |
+| dogs.json | Lista de cachorros: identificador, nome, apresentação, marca de teste (`test`), posição inicial (`spawn`), referência de sprite e perfil de comportamento (`behavior`) |
 | memories.json | Identificador, cachorro, tipo, texto/arquivo, descrição acessível e contexto opcional |
 
 Coordenadas ficam em unidades do mundo (o mundo atual tem 3600 × 2800; a ilha ocupa aproximadamente x 590–3080 e y 430–2310). A ilha é um contorno de pontos de controle suavizado no código; o mesmo contorno serve para desenhar e para colidir. Testes automáticos conferem que o ponto inicial é caminhável, que as árvores estão dentro da ilha e que há céu em volta.
@@ -128,6 +143,8 @@ Módulos atuais:
 | `src/game/movement.ts` | Passo independente do FPS e movimento com deslize |
 | `src/game/controls.ts` | Teclado (WASD e setas) com limpeza ao perder foco |
 | `src/game/touch.ts` | Manche virtual de toque: aparece onde o dedo encosta na metade de baixo da tela, direção proporcional à distância |
+| `src/game/dog.ts` | Comportamento do cachorro (descansar, passear, acompanhar, recuperar de bloqueio); sem Phaser, testável |
+| `src/game/dogVisual.ts` | Cachorro provisório desenhado com formas; será trocado por sprite |
 | `src/game/view.ts` | Zoom pelo tamanho da tela e limite de resolução |
 | `src/game/visitor.ts` | Visitante provisório (direção e balanço de passo); será trocado por sprite |
 
@@ -202,6 +219,7 @@ Propostas a validar durante o protótipo: pausa ao abrir lembrança; raio de int
 | 04/12/2026 | 0.1.0 | Consolidação das decisões da conversa, arquitetura, requisitos e plano incremental. |
 | 06/12/2026 | 0.2.0 | Decisões D11–D13 (jardim maior que a tela com câmera, tela inteira adaptável, arte provisória simples). Fase 1 reformulada e concluída: ilha em formato orgânico, área caminhável compartilhável, troncos sólidos, profundidade, enquadramento por tamanho de tela, setas. Estado dos requisitos e módulos documentados. |
 | 06/12/2026 | 0.3.0 | Fase 1 aprovada pelo autor. Fase 2 concluída: manche de toque proporcional (`src/game/touch.ts`), combinado com o teclado; `stepFor` passa a tratar a direção como intensidade de 0 a 1 em vez de sempre normalizar para velocidade máxima. Falta medir num aparelho de celular real (RF03, item 2.5 do FASES). |
+| 07/12/2026 | 0.4.0 | Fase 2 conferida pelo autor num celular real. Fase 3 concluída: primeiro cachorro de teste com descanso, passeio, acompanhamento e recuperação de bloqueio; perfil de comportamento documentado; RF06–RF08 implementados. |
 
 ## Referências técnicas
 

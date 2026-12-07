@@ -16,9 +16,9 @@ Status: `[ ]` pendente; `[x]` concluído; `[~]` feito, mas falta a conferência 
 | Fase | Objetivo | Estado |
 | --- | --- | --- |
 | 0 | Documentação e base | Concluída |
-| 1 | Caminhar pelo jardim | Concluída (falta só sua conferência no computador) |
-| 2 | Visita pelo celular | Próxima |
-| 3 | Primeiro cachorro de teste | — |
+| 1 | Caminhar pelo jardim | Concluída |
+| 2 | Visita pelo celular | Concluída |
+| 3 | Primeiro cachorro de teste | Concluída (falta sua conferência) |
 | 4 | Uma interação completa | — |
 | 5 | Foto, vídeo e sorteio | — |
 | 6 | Muitos cachorros e conteúdo validado | — |
@@ -66,25 +66,28 @@ Depende da fase 1. Tela inteira, áreas seguras e orientação já foram resolvi
 - [x] 2.2 Tratar soltar o dedo, cancelar o toque, segundo dedo, perder foco e girar a tela sem direção presa.
 - [x] 2.3 Trocar o aviso “controle por toque chega na próxima etapa” por uma dica curta de como andar.
 - [x] 2.4 Garantir que tocar fora do controle fique livre para interagir (preparação da fase 4). O manche só aparece se o toque começar na metade de baixo da tela; a de cima fica livre.
-- [~] 2.5 Escolher e registrar o aparelho de referência; medir FPS e tempo até conseguir andar.
+- [x] 2.5 Conferência em celular real: o autor testou em 07/12/2026 e funcionou normalmente. Modelo do aparelho, FPS e tempo de entrada ainda não foram registrados (pendente para a fase 6, junto com o teste de carga).
 
 Aceite: andar no celular sem rolagem, zoom acidental nem direção presa; registrar aparelho/navegador usados. Emulação não substitui a conferência em aparelho real.
 
-Implementação: `src/game/touch.ts` (`TouchControls`) cria um manche virtual (dois `div`s posicionados onde o dedo toca) e expõe a mesma interface `direction()` do teclado (`src/game/controls.ts`). As direções do teclado e do toque são somadas em `GardenScene.update`; `stepFor` (`src/game/movement.ts`) agora trata a magnitude da direção como intensidade (de 0 a 1) em vez de sempre normalizar para velocidade máxima — por isso o teclado continua em velocidade cheia (vetores unitários ou diagonal normalizada) e o manche anda mais devagar quanto mais perto o dedo estiver do centro, até o raio máximo de 56px. Testado com 22 testes automáticos (`tests/touch.test.mjs` cobre metade de cima ignorada, proporcionalidade, soltar o dedo, segundo dedo, mouse/caneta, perda de foco/aba/orientação e `destroy()`) e em navegador com toques reais emulados (Chrome, viewport de celular): manche aparece no ponto certo, visitante anda na direção e velocidade esperadas, para ao soltar. Falta 2.5 — medir num celular de verdade.
+Implementação: `src/game/touch.ts` (`TouchControls`) cria um manche virtual (dois `div`s posicionados onde o dedo toca) e expõe a mesma interface `direction()` do teclado (`src/game/controls.ts`). As direções do teclado e do toque são somadas em `GardenScene.update`; `stepFor` (`src/game/movement.ts`) agora trata a magnitude da direção como intensidade (de 0 a 1) em vez de sempre normalizar para velocidade máxima — por isso o teclado continua em velocidade cheia (vetores unitários ou diagonal normalizada) e o manche anda mais devagar quanto mais perto o dedo estiver do centro, até o raio máximo de 56px. Testado com 22 testes automáticos (`tests/touch.test.mjs` cobre metade de cima ignorada, proporcionalidade, soltar o dedo, segundo dedo, mouse/caneta, perda de foco/aba/orientação e `destroy()`) e em navegador com toques reais emulados (Chrome, viewport de celular): manche aparece no ponto certo, visitante anda na direção e velocidade esperadas, para ao soltar. Conferido pelo autor num celular real.
 
 ## Fase 3 — Primeiro cachorro de teste
 
 Depende da fase 1; validar toque após a fase 2.
 
-- [ ] 3.1 Criar cachorro provisório claramente marcado como teste, cadastrado em `dogs.json`.
-- [ ] 3.2 Usar posição inicial configurável e fixa por nova sessão.
-- [ ] 3.3 Alternar passeio e pausa com durações variáveis, decididas em intervalos (não a cada quadro).
-- [ ] 3.4 Escolher destinos caminháveis e mover com a mesma área caminhável do visitante (`createWalkable`).
-- [ ] 3.5 Implementar aproximação/acompanhamento com distância mínima.
-- [ ] 3.6 Retomar passeio e recuperar situações de bloqueio sem teletransporte visível.
-- [ ] 3.7 Profundidade pelos pés também para o cachorro (passa atrás de copas e do visitante).
+- [x] 3.1 Criar cachorro provisório claramente marcado como teste, cadastrado em `dogs.json` (`cachorro-teste-01`, "Rascunho", `"test": true`).
+- [x] 3.2 Usar posição inicial configurável e fixa por nova sessão.
+- [x] 3.3 Alternar passeio e pausa com durações variáveis, decididas em intervalos (não a cada quadro).
+- [x] 3.4 Escolher destinos caminháveis e mover com a mesma área caminhável do visitante (`createWalkable`).
+- [x] 3.5 Implementar aproximação/acompanhamento com distância mínima.
+- [x] 3.6 Retomar passeio e recuperar situações de bloqueio sem teletransporte visível.
+- [x] 3.7 Profundidade pelos pés também para o cachorro (passa atrás de copas e do visitante).
+- [~] 3.8 Conferência do autor: observar o cachorro passeando e acompanhando no computador e no celular.
 
-Aceite: observar vários ciclos sem atravessar obstáculos nem perseguir um ponto inalcançável indefinidamente. Testar transições com tempo/aleatoriedade controlados.
+Implementação: `src/game/dog.ts` (`Dog`) guarda só o comportamento — estados `resting` (descansando), `wandering` (passeando) e `following` (acompanhando) — e reutiliza `moveVisitor` e a área caminhável, então desliza em troncos e bordas como o visitante. `src/game/dogVisual.ts` (`ProvisionalDog`) é só a aparência provisória. O perfil fica em `dogs.json` → `behavior`: `speed` (passeio), `followSpeed` (trote ao acompanhar, para não ficar para trás), `restMs`/`wanderMs` (faixas sorteadas), `wanderRadius` (distância máxima de onde nasceu), `approachRadius` (começa a acompanhar), `followDistance` (distância que mantém) e `loseInterestRadius` (desiste). Ao chegar no destino ou ao lado do visitante, o último passo desacelera, para não tremer. Se ficar 1,2 s sem avançar rumo ao destino, escolhe outro. O sorteio de cada cachorro é semeado pelo id.
+
+Aceite: observar vários ciclos sem atravessar obstáculos nem perseguir um ponto inalcançável indefinidamente. Testar transições com tempo/aleatoriedade controlados. Verificado por 9 testes automáticos com sorteio determinístico (`tests/dog.test.mjs`) e no navegador; falta 3.8.
 
 ## Fase 4 — Uma interação completa
 
@@ -182,5 +185,7 @@ Aceite por atualização: conteúdo validado, fluxo principal preservado, regist
 | 06/12/2026 | Fase 1 reformulada (ilha, câmera, tela inteira, colisão, profundidade, setas) | `pnpm check` sem erros; 14 testes passando; build de ~362 KB comprimidos; Chrome em 1280×800 e celular emulado 390×844 e 844×390 (3×): sem erros, câmera seguindo, barranco e céu na borda, tronco sólido, visitante atrás da copa, dica de controles aparece ao focar e some ao andar | Chrome sem placa de vídeo (FPS não representativo); sem aparelho real; faltava a conferência 1.10 do autor |
 | 06/12/2026 | Fase 1 aprovada pelo autor no próprio computador (`rodar-jogo.cmd`, Node portátil incluído) | Conferência direta do autor: "testei e está perfeito por enquanto" | — |
 | 06/12/2026 | Fase 2: controle analógico de toque (`src/game/touch.ts`), `stepFor` com intensidade proporcional, dica de toque atualizada | `pnpm check` sem erros; 22 testes passando (8 novos de toque); build de ~361 KB comprimidos; navegador com toques reais emulados (viewport de celular): manche aparece só na metade de baixo, segue o dedo, anda proporcional à distância, para ao soltar | Chrome sem placa de vídeo; sem aparelho real; falta 2.5 — medir num celular de verdade |
+| 07/12/2026 | Fase 2 conferida pelo autor num celular real | Conferência direta do autor: "testei e funcionou normalmente" | Modelo/FPS do aparelho não registrados |
+| 07/12/2026 | Fase 3: cachorro de teste (`src/game/dog.ts`, `src/game/dogVisual.ts`, `dogs.json`) | `pnpm check` sem erros; 31 testes passando (9 novos do cachorro: cadastro, nascimento fixo, ciclo descanso/passeio, 5 min sem sair da ilha nem teletransportar, acompanhamento parado e andando, desistência, parede no caminho, sem tremor); no navegador: descansa ~2 s, passeia, acompanha a 70 de distância e desiste quando o visitante se afasta | Chrome sem placa de vídeo; falta conferência 3.8 do autor |
 
-Próxima tarefa: **2.5 — medir num celular de verdade**, depois **fase 3 — primeiro cachorro de teste**.
+Próxima tarefa: **3.8 — sua conferência do cachorro**, depois **fase 4 — brilho ao chegar perto e abrir uma lembrança**.

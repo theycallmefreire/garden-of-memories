@@ -1,0 +1,159 @@
+// Extensão explícita: os testes carregam este módulo direto no Node, que não adivinha `.ts`.
+import { moveVisitor, type Point } from './movement.ts';
+import type { Walkable } from './terrain';
+
+export type DogState = 'resting' | 'wandering' | 'following';
+
+export interface DogBehavior {
+  /** Velocidade passeando, em unidades do mundo por segundo. */
+  speed: number;
+  /** Velocidade acompanhando o visitante (um trote); sem ela, usa `speed`. */
+  followSpeed?: number;
+  footRadius: number;
+  /** Faixa [mínimo, máximo] em milissegundos; a duração real é sorteada a cada vez. */
+  restMs: readonly number[];
+  wanderMs: readonly number[];
+  /** Raio, a partir do ponto onde nasceu, de onde o cachorro escolhe para onde passear. */
+  wanderRadius: number;
+  /** Distância do visitante a partir da qual o cachorro passa a acompanhar. */
+  approachRadius: number;
+  /** Distância a partir da qual o cachorro desiste de acompanhar e volta a descansar. */
+  loseInterestRadius: number;
+  /** Distância que o cachorro tenta manter do visitante enquanto acompanha. */
+  followDistance: number;
+}
+
+export interface DogConfig {
+  id: string;
+  spawn: Point;
+  behavior: DogBehavior;
+}
+
+const STUCK_MS = 1200;
+const ARRIVED = 6;
+
+function between([min, max]: readonly number[], random: () => number): number {
+  return min + (max - min) * random();
+}
+
+/**
+ * Cachorro autônomo. Alterna descanso e passeio por pontos caminháveis perto de onde nasceu,
+ * decidido em intervalos (nunca recalcula a cada quadro). Se o visitante chega perto, passa a
+ * acompanhar mantendo distância; quando o visitante se afasta, volta ao ciclo de descanso/passeio.
+ * Usa a mesma área caminhável do visitante — desliza em troncos e bordas do mesmo jeito.
+ */
+export class Dog {
+  readonly id: string;
+  position: Point;
+  state: DogState = 'resting';
+
+  private readonly spawn: Point;
+  private readonly behavior: DogBehavior;
+  private readonly walkable: Walkable;
+  private readonly random: () => number;
+  private timer: number;
+  private destination: Point;
+  private stuckMs = 0;
+  private lastPosition: Point;
+
+  constructor(config: DogConfig, walkable: Walkable, random: () => number = Math.random) {
+    this.id = config.id;
+    this.behavior = config.behavior;
+    this.walkable = walkable;
+    this.random = random;
+    this.spawn = { ...config.spawn };
+    this.position = { ...config.spawn };
+    this.lastPosition = { ...this.position };
+    this.destination = { ...this.position };
+    this.timer = between(this.behavior.restMs, this.random);
+  }
+
+  /** Avança a simulação um quadro. `visitor` é a posição atual de quem está visitando o jardim. */
+  update(deltaMs: number, visitor: Point): Point {
+    const distanceToVisitor = Math.hypot(this.position.x - visitor.x, this.position.y - visitor.y);
+
+    if (this.state !== 'following' && distanceToVisitor <= this.behavior.approachRadius) {
+      this.state = 'following';
+    } else if (this.state === 'following' && distanceToVisitor > this.behavior.loseInterestRadius) {
+      this.startResting();
+    }
+
+    if (this.state === 'resting') {
+      this.timer -= deltaMs;
+      if (this.timer <= 0) this.startWandering();
+      return this.position;
+    }
+
+    const target = this.state === 'following' ? this.followTarget(visitor) : this.destination;
+    if (this.state === 'wandering') {
+      this.timer -= deltaMs;
+      if (this.timer <= 0) {
+        this.startResting();
+        return this.position;
+      }
+    }
+
+    this.moveToward(target, deltaMs);
+    this.trackStuck(target, deltaMs);
+    return this.position;
+  }
+
+  private startResting(): void {
+    this.state = 'resting';
+    this.timer = between(this.behavior.restMs, this.random);
+  }
+
+  private startWandering(): void {
+    this.state = 'wandering';
+    this.destination = this.pickDestination();
+    this.timer = between(this.behavior.wanderMs, this.random);
+  }
+
+  private moveToward(target: Point, deltaMs: number): void {
+    const dx = target.x - this.position.x;
+    const dy = target.y - this.position.y;
+    const distance = Math.hypot(dx, dy);
+    if (this.state === 'wandering' && distance < ARRIVED) {
+      this.startResting();
+      return;
+    }
+    if (distance < 1.5) return; // já está no lugar: fica parado em vez de tremer
+    // Intensidade menor que 1 no último passo: chega exatamente no alvo, sem passar do ponto.
+    const speed = this.state === 'following' ? (this.behavior.followSpeed ?? this.behavior.speed) : this.behavior.speed;
+    const stepLength = (speed * deltaMs) / 1000;
+    const intensity = Math.min(1, distance / Math.max(stepLength, 1e-6));
+    const direction = { x: (dx / distance) * intensity, y: (dy / distance) * intensity };
+    this.position = moveVisitor(this.position, direction, speed, deltaMs, this.walkable.canStand, this.walkable.pushOut);
+  }
+
+  /** Se travou tentando chegar a algum lugar (um obstáculo no caminho), escolhe outro destino em vez de insistir parado. */
+  private trackStuck(target: Point, deltaMs: number): void {
+    const moved = Math.hypot(this.position.x - this.lastPosition.x, this.position.y - this.lastPosition.y);
+    const stillFar = Math.hypot(target.x - this.position.x, target.y - this.position.y) > ARRIVED;
+    this.stuckMs = moved < 0.5 && stillFar ? this.stuckMs + deltaMs : 0;
+    this.lastPosition = { ...this.position };
+    if (this.stuckMs <= STUCK_MS) return;
+    this.stuckMs = 0;
+    if (this.state === 'wandering') this.destination = this.pickDestination();
+    // Em acompanhamento não há o que trocar: o alvo já é o visitante; só continua tentando.
+  }
+
+  /** Fica à distância configurada do visitante, como numa coleira solta — sem encostar nele. */
+  private followTarget(visitor: Point): Point {
+    const dx = this.position.x - visitor.x;
+    const dy = this.position.y - visitor.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    const scale = this.behavior.followDistance / distance;
+    return { x: visitor.x + dx * scale, y: visitor.y + dy * scale };
+  }
+
+  private pickDestination(): Point {
+    for (let tries = 0; tries < 20; tries++) {
+      const angle = this.random() * Math.PI * 2;
+      const radius = this.random() * this.behavior.wanderRadius;
+      const candidate = { x: this.spawn.x + Math.cos(angle) * radius, y: this.spawn.y + Math.sin(angle) * radius };
+      if (this.walkable.canStand(candidate)) return candidate;
+    }
+    return { ...this.spawn }; // o ponto onde nasceu é garantidamente caminhável
+  }
+}
