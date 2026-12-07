@@ -5,6 +5,8 @@ export interface Interactable {
   id: string;
   /** Posição dos pés, em unidades do mundo. */
   position: Point;
+  /** Porte do desenho (1 = médio): cachorro grande tem área de clique maior e corpo mais alto. */
+  size?: number;
 }
 
 export interface InteractionConfig {
@@ -38,14 +40,16 @@ export function nearestWithin<T extends Interactable>(items: readonly T[], visit
  */
 export function hitTest<T extends Interactable>(items: readonly T[], point: Point, visitor: Point, config: InteractionConfig): T | null {
   let best: T | null = null;
-  let bestDistance = config.hitRadius;
+  let bestScore = 1;
   for (const item of items) {
     if (distance(item.position, visitor) > config.radius) continue;
-    const body = { x: item.position.x, y: item.position.y - config.bodyOffsetY };
-    const d = distance(body, point);
-    if (d <= bestDistance) {
+    const size = item.size ?? 1;
+    const body = { x: item.position.x, y: item.position.y - config.bodyOffsetY * size };
+    // Distância relativa ao tamanho de cada um: o toque vai para quem ele "pega" mais no centro.
+    const score = distance(body, point) / (config.hitRadius * size);
+    if (score <= bestScore) {
       best = item;
-      bestDistance = d;
+      bestScore = score;
     }
   }
   return best;

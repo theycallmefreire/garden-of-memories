@@ -27,13 +27,17 @@ Algum material que deve continuar privado:
 
 Registrar cachorro, tipo (foto/vídeo/texto), arquivo ou texto, descrição acessível e contexto opcional (brinquedo, árvore, cantinho etc.). Os originais permanecem em backup; publicar somente cópias selecionadas e otimizadas. Remover localização e metadados desnecessários das cópias públicas.
 
-IDs serão estáveis, como `cachorro-01` e `lembranca-001`; não usar nome do arquivo como única identidade. Só cadastrar dados reais quando forem enviados. O cachorro e a lembrança de teste, marcados com `"test": true`, continuam no jardim junto dos reais (decisão do autor). O primeiro cachorro real é a Bibi.
+IDs serão estáveis, como `cachorro-01` e `lembranca-001`; não usar nome do arquivo como única identidade. Só cadastrar dados reais quando forem enviados. O cachorro e a lembrança de teste, marcados com `"test": true`, continuam no jardim junto dos reais (decisão do autor). Os cachorros reais, por ordem de chegada: Bibi e Sadan.
+
+Uma foto ou história com mais de um cachorro vira uma **lembrança compartilhada**: aparece para cada um deles (a foto do Sadan com a Meg já espera a Meg). Histórias longas podem ser contadas de uma vez; elas são divididas em lembranças curtas, um detalhe da vida por vez, mantendo os fatos e o jeito de contar do autor.
 
 Fotos: pode mandar do jeito que estiverem (pela conversa ou numa pasta). Elas são copiadas para `public/lembrancas/<cachorro>/` **sem metadados** (data, aparelho, localização) e recebem uma descrição curta para quem não enxerga a imagem. Lembrete: quando o site for publicado, ele é público; fotos com pessoas aparecem para quem visitar.
 
 Para textos: pode escrever à vontade, como uma carta ou um recado. Uma linha em branco separa parágrafos. Um título curto é opcional (por exemplo, "O dia em que ela fugiu para a praia"). O texto aparece exatamente como foi escrito.
 
 ## Aparência provisória
+
+Manias com lugar viram objetos no jardim: a melancia da Bibi aparece só na hora; a rede e a cadeira do Sadan ficam sempre lá. Um mesmo cachorro pode ter várias.
 
 Até os desenhos chegarem, cada cachorro ganha um desenho simples com o porte, as cores e o jeito de descansar dele, só para reconhecer quem é quem. Basta contar como ele era ("pequena, cinza, vivia deitada com a patinha na boca").
 

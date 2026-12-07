@@ -67,5 +67,118 @@
     "width": 640,
     "height": 480,
     "alt": "Bibi deitada dentro de uma rede listrada de rosa e azul, com só a carinha aparecendo e olhando para a câmera."
+  },
+  {
+    "id": "sadan-texto-01",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "O maior de todos",
+    "text": "O Sadan foi, com certeza, o maior cachorro que eu já tive. Era branco, com manchas amarelas pelo corpo, e tinha uma mancha em forma de digital bem no meio da testa.\n\nNinguém nunca soube que raça ele era."
+  },
+  {
+    "id": "sadan-texto-02",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "Da fazenda para a nossa casa",
+    "text": "Ele foi criado pelo meu tio, na fazenda, desde filhote. Depois de um ou dois anos, veio para a minha casa para ficar só uns poucos meses.\n\nFicou por volta de dez anos, até o fim."
+  },
+  {
+    "id": "sadan-texto-03",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "Calmo",
+    "text": "Era um cachorro bem calmo, que dormia bastante."
+  },
+  {
+    "id": "sadan-texto-04",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "Coçar as costas",
+    "text": "Nada deixava o Sadan mais feliz do que alguém coçando as costas dele. Quando via a rede atada, ia direto se esfregar embaixo dela."
+  },
+  {
+    "id": "sadan-texto-05",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "Fofinho",
+    "text": "Ele também se coçava se esfregando no chão, de um lado para o outro. Depois ficava todo fofinho."
+  },
+  {
+    "id": "sadan-texto-06",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "Forte demais",
+    "text": "Ele era tão forte que, quando eu era mais novo, não conseguia levá-lo para passear: ele me carregaria fácil.\n\nMe arrependo até hoje de não ter passeado mais com ele, mesmo sabendo que, naquela época, eu era novo demais para dar conta."
+  },
+  {
+    "id": "sadan-texto-07",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "Atrás do meu tio",
+    "text": "Ele fugia e atravessava a cidade inteira atrás do meu tio. Gostava de correr e, acho que, quando via meu tio, lembrava da fazenda."
+  },
+  {
+    "id": "sadan-texto-08",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "O mais forte da rua",
+    "text": "No caminho, brigava com todos os cachorros que encontrava e, de tão forte, ganhava sempre. A gente morria de medo de alguém achar ruim e fazer alguma maldade com ele por isso.\n\nJá com as crianças e com as pessoas, ele praticamente nem ligava."
+  },
+  {
+    "id": "sadan-texto-09",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "Cheiro de aventura",
+    "text": "E sempre voltava fedendo muito: toda carniça que achava pelo caminho, ele ia fuçar."
+  },
+  {
+    "id": "sadan-texto-10",
+    "dogId": "sadan",
+    "type": "text",
+    "title": "As cadeiras da vó",
+    "text": "Ele adorava sentar nas cadeiras, e até no sofá. Só que pesava por volta de 100 kg, então as cadeiras estragavam rápido, e minha vó não deixava ele sentar muito."
+  },
+  {
+    "id": "sadan-foto-01",
+    "dogId": "sadan",
+    "type": "photo",
+    "title": "Sentado na cadeira",
+    "src": "lembrancas/sadan/sadan-na-cadeira.jpg",
+    "width": 640,
+    "height": 480,
+    "alt": "O Sadan sentado numa cadeira de fios roxos e brancos, na frente de uma parede de tijolos, branco com as orelhas amarelas, olhando para o lado."
+  },
+  {
+    "id": "sadan-foto-02",
+    "dogId": "sadan",
+    "type": "photo",
+    "title": "De barriga pra cima",
+    "src": "lembrancas/sadan/sadan-de-barriga-pra-cima.jpg",
+    "width": 1280,
+    "height": 720,
+    "alt": "O Sadan deitado de barriga pra cima no chão, de cabeça para baixo na foto, com as patas encolhidas e os dentinhos aparecendo, como se estivesse sorrindo."
+  },
+  {
+    "id": "sadan-meg-foto-01",
+    "dogIds": [
+      "sadan",
+      "meg"
+    ],
+    "type": "photo",
+    "title": "Com a Meg na varanda",
+    "src": "lembrancas/sadan/sadan-e-meg-na-varanda.jpg",
+    "width": 494,
+    "height": 877,
+    "alt": "Na varanda, o Sadan deitado no chão ao lado de uma cadeira verde e azul, com as costas amarelas, e a Meg em pé na frente, de pelo salpicado preto e branco, olhando para a câmera."
+  },
+  {
+    "id": "sadan-foto-03",
+    "dogId": "sadan",
+    "type": "photo",
+    "title": "Olhando pra cima",
+    "src": "lembrancas/sadan/sadan-olhando-pra-cima.jpg",
+    "width": 494,
+    "height": 877,
+    "alt": "O rosto do Sadan visto de cima, bem de perto: focinho escuro, orelhas amarelas caídas e manchinhas cinza na testa."
   }
 ]

@@ -2,16 +2,21 @@
 import { moveVisitor, type Point } from './movement.ts';
 import type { Walkable } from './terrain';
 
-/** `running`/`eating`: o "chamado" do cachorro (ex.: a Bibi ouvindo o carro da melancia). */
+/** `running`: indo para uma mania; `eating`: fazendo a mania no lugar (comer, esfregar, sentar). */
 export type DogState = 'resting' | 'wandering' | 'following' | 'running' | 'eating';
 
 /**
- * Chamado especial e opcional: de tempos em tempos o cachorro larga o que está fazendo,
- * corre até um lugar e fica lá um pouco. Cada cachorro pode ter o seu (ou nenhum).
+ * Mania com lugar: de tempos em tempos o cachorro larga o que está fazendo, vai até um lugar
+ * e fica lá um pouco. Cada cachorro pode ter várias (ou nenhuma): a melancia da Bibi, a rede e
+ * a cadeira do Sadan.
  */
 export interface DogTreat {
-  /** Nome do que chama a atenção, para a cena desenhar (ex.: "melancia"). */
+  /** O que fica no lugar, para a cena desenhar (ex.: "melancia", "rede", "cadeira"). */
   name: string;
+  /** O que o cachorro faz lá: comer, se esfregar ou sentar. Padrão: comer. */
+  action?: 'eat' | 'rub' | 'sit' | string;
+  /** `always`: o objeto fica sempre no jardim (rede, cadeira); `during`: só aparece na hora (melancia). */
+  show?: 'always' | 'during' | string;
   x: number;
   y: number;
   /** De quanto em quanto tempo acontece (faixa sorteada, ms). */
@@ -43,8 +48,12 @@ export interface DogBehavior {
   followMs: readonly number[];
   /** Depois de parar de acompanhar, quanto tempo ignora o visitante (faixa sorteada, ms). */
   cooldownMs: readonly number[];
-  /** Mania de correr até algum lugar de vez em quando; ausente para quem não tem. */
-  treat?: DogTreat;
+  /** Manias com lugar; cada uma tem seu próprio relógio. Ausente para quem não tem. */
+  treats?: readonly DogTreat[];
+  /** Chance (0 a 1) de, ao deitar para descansar, rolar de barriga pra cima primeiro. */
+  rollChance?: number;
+  /** Quanto tempo rola no chão (faixa sorteada, ms). */
+  rollMs?: readonly number[];
 }
 
 export interface DogConfig {
@@ -86,8 +95,12 @@ export class Dog {
   private followLeftMs = 0;
   /** Tempo restante ignorando o visitante. */
   private ignoreMs = 0;
-  /** Tempo até o próximo chamado (se o cachorro tiver um). */
-  private treatInMs = Infinity;
+  /** Tempo até cada mania acontecer de novo. */
+  private treatInMs: number[] = [];
+  /** Mania em andamento (índice em `behavior.treats`), ou -1. */
+  private treatIndex = -1;
+  /** Tempo restante rolando no chão (parte do descanso). */
+  private rollLeftMs = 0;
 
   constructor(config: DogConfig, walkable: Walkable, random: () => number = Math.random) {
     this.id = config.id;
@@ -99,12 +112,22 @@ export class Dog {
     this.lastPosition = { ...this.position };
     this.destination = { ...this.position };
     this.timer = between(this.behavior.restMs, this.random);
-    if (this.behavior.treat) this.treatInMs = between(this.behavior.treat.everyMs, this.random);
+    this.treatInMs = (this.behavior.treats ?? []).map((treat) => between(treat.everyMs, this.random));
   }
 
-  /** O chamado está acontecendo (correndo até lá ou já lá). */
+  /** Uma mania está acontecendo (indo até lá ou já lá). */
   get onTreat(): boolean {
     return this.state === 'running' || this.state === 'eating';
+  }
+
+  /** A mania em andamento, ou `null`. */
+  get activeTreat(): DogTreat | null {
+    return this.onTreat ? (this.behavior.treats?.[this.treatIndex] ?? null) : null;
+  }
+
+  /** Está rolando no chão de barriga pra cima (começo de um descanso). */
+  get rolling(): boolean {
+    return this.state === 'resting' && this.rollLeftMs > 0;
   }
 
   /** Avança a simulação um quadro. `visitor` é a posição atual de quem está visitando o jardim. */
@@ -113,22 +136,26 @@ export class Dog {
 
     this.ignoreMs = Math.max(0, this.ignoreMs - deltaMs);
 
-    const treat = this.behavior.treat;
-    if (treat) {
+    const treats = this.behavior.treats ?? [];
+    if (treats.length > 0) {
       if (!this.onTreat) {
-        this.treatInMs -= deltaMs;
-        // O chamado vence tudo, até acompanhar o visitante.
-        if (this.treatInMs <= 0) {
-          this.state = 'running';
-          this.stuckMs = 0;
+        for (let i = 0; i < treats.length; i++) {
+          this.treatInMs[i] -= deltaMs;
+          // A mania vence tudo, até acompanhar o visitante. Uma por vez.
+          if (this.treatInMs[i] <= 0 && !this.onTreat) {
+            this.state = 'running';
+            this.treatIndex = i;
+            this.stuckMs = 0;
+          }
         }
       }
+      const treat = treats[this.treatIndex];
       if (this.state === 'eating') {
         this.timer -= deltaMs;
         if (this.timer <= 0) this.endTreat();
         return this.position;
       }
-      if (this.state === 'running') {
+      if (this.state === 'running' && treat) {
         const spot = { x: treat.x, y: treat.y };
         if (Math.hypot(spot.x - this.position.x, spot.y - this.position.y) < ARRIVED) {
           this.state = 'eating';
@@ -151,6 +178,7 @@ export class Dog {
 
     if (this.state === 'resting') {
       this.timer -= deltaMs;
+      this.rollLeftMs = Math.max(0, this.rollLeftMs - deltaMs);
       if (this.timer <= 0) this.startWandering();
       return this.position;
     }
@@ -170,8 +198,10 @@ export class Dog {
   }
 
   private endTreat(): void {
+    const treat = this.behavior.treats?.[this.treatIndex];
+    if (treat) this.treatInMs[this.treatIndex] = between(treat.everyMs, this.random);
+    this.treatIndex = -1;
     this.startResting();
-    if (this.behavior.treat) this.treatInMs = between(this.behavior.treat.everyMs, this.random);
   }
 
   private stopFollowing(): void {
@@ -182,6 +212,8 @@ export class Dog {
   private startResting(): void {
     this.state = 'resting';
     this.timer = between(this.behavior.restMs, this.random);
+    const { rollChance = 0, rollMs } = this.behavior;
+    this.rollLeftMs = rollMs && this.random() < rollChance ? Math.min(between(rollMs, this.random), this.timer) : 0;
   }
 
   private startWandering(): void {
@@ -200,9 +232,10 @@ export class Dog {
     }
     if (distance < 1.5) return; // já está no lugar: fica parado em vez de tremer
     // Intensidade menor que 1 no último passo: chega exatamente no alvo, sem passar do ponto.
+    const treat = this.behavior.treats?.[this.treatIndex];
     const speed =
-      this.state === 'running' && this.behavior.treat
-        ? this.behavior.treat.speed
+      this.state === 'running' && treat
+        ? treat.speed
         : this.state === 'following'
           ? (this.behavior.followSpeed ?? this.behavior.speed)
           : this.behavior.speed;

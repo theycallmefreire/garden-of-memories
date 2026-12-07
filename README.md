@@ -10,7 +10,7 @@ Jogo web de visita individual a um jardim no céu, em homenagem aos cachorros do
 
 ## Estado atual
 
-Fases 1 a 4 concluídas em 07/12/2026: dá para caminhar por uma ilha no céu maior que a tela, no computador (WASD ou setas) e no celular (arrastando o dedo na metade de baixo da tela), com a câmera acompanhando o visitante. A **Bibi**, primeiro cachorro real, vive perto da primeira árvore: anda pouco, descansa deitada com a patinha na boca e, de vez em quando, sai correndo atrás do carro da melancia. Um cachorro de teste também passeia por lá. Chegando perto, o cachorro brilha; um clique, toque, **E** ou **Espaço** abre uma lembrança (texto ou foto, sorteada sem repetir), e o jardim pausa até ela ser fechada. Toda a arte é provisória e será trocada pelos desenhos do primo do autor.
+Fases 1 a 4 concluídas em 07/12/2026: dá para caminhar por uma ilha no céu maior que a tela, no computador (WASD ou setas) e no celular (arrastando o dedo na metade de baixo da tela), com a câmera acompanhando o visitante. A **Bibi**, primeiro cachorro real, vive perto da primeira árvore: anda pouco, descansa deitada com a patinha na boca e, de vez em quando, sai correndo atrás do carro da melancia. O **Sadan**, o maior de todos, fica na terra entre a rede e a cadeira: dorme muito, às vezes rola de barriga pra cima, vai se esfregar embaixo da rede e sentar na cadeira, e quase não liga para o visitante. Um cachorro de teste também passeia por lá. Chegando perto, o cachorro brilha; um clique, toque, **E** ou **Espaço** abre uma lembrança (texto ou foto, sorteada sem repetir), e o jardim pausa até ela ser fechada. Toda a arte é provisória e será trocada pelos desenhos do primo do autor.
 
 Vídeos ainda não são suportados. Nenhum conteúdo real foi inventado ou publicado.
 
@@ -57,7 +57,7 @@ src/game/dogVisual.ts    Cachorro provisório (com o brilho de interação); ser
 src/game/interaction.ts  Quem está ao alcance e quem foi clicado/tocado
 src/game/memories.ts     Escolha da lembrança e parágrafos do texto
 src/ui/memoryPanel.ts    Painel de lembrança
-src/content/             garden.json (mapa), dogs.json e memories.json (cachorros e lembranças: Bibi e o de teste)
+src/content/             garden.json (mapa), dogs.json e memories.json (cachorros e lembranças: Bibi, Sadan e o de teste)
 src/styles.css           Tela inteira e textos sobrepostos ao jogo
 rodar-jogo.cmd           Atalho para rodar o jogo no Windows sem instalar o Node
 tools/                   Node.js portátil usado pelo atalho (ignorado pelo Git)

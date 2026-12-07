@@ -4,8 +4,8 @@ import garden from '../content/garden.json';
 import memoriesData from '../content/memories.json';
 import { MemoryPanel } from '../ui/memoryPanel';
 import { KeyboardControls } from './controls';
-import { Dog, type DogConfig } from './dog';
-import { ProvisionalDog, type DogAppearance } from './dogVisual';
+import { Dog, type DogConfig, type DogTreat } from './dog';
+import { CHAIR_SEAT, ProvisionalDog, type DogAppearance } from './dogVisual';
 import { hitTest, nearestWithin } from './interaction';
 import { browserStore, MemoryHistory, type Memory } from './memories';
 import { moveVisitor } from './movement';
@@ -29,8 +29,10 @@ interface DogEntry {
   visual: ProvisionalDog;
   /** "ele" ou "ela", para o aviso ("clique nele/nela"). */
   pronoun: string;
-  /** Desenho do chamado do cachorro (a melancia da Bibi), visível só enquanto acontece. */
-  treat: Phaser.GameObjects.Graphics | null;
+  /** Porte do desenho, para a área de clique. */
+  size: number;
+  /** Objetos das manias: os `always` ficam no jardim; os `during` aparecem só na hora. */
+  treats: { treat: DogTreat; graphic: Phaser.GameObjects.Graphics }[];
   /** Mesma referência da posição do Dog: é o que `nearestWithin`/`hitTest` leem. */
   position: { x: number; y: number };
 }
@@ -74,8 +76,17 @@ export class GardenScene extends Phaser.Scene {
       const dog = new Dog(config, dogWalkable, () => rng.frac());
       const visual = new ProvisionalDog(this, dog.position, config.appearance, calm);
       visual.update({ x: 0, y: 0 }, dog.state);
-      const treat = config.behavior.treat ? this.drawTreat(config.behavior.treat) : null;
-      return { id: config.id, name: config.name, pronoun: config.pronoun ?? 'ele', dog, visual, treat, position: dog.position };
+      const treats = (config.behavior.treats ?? []).map((treat) => ({ treat, graphic: this.drawTreat(treat) }));
+      return {
+        id: config.id,
+        name: config.name,
+        pronoun: config.pronoun ?? 'ele',
+        size: config.appearance.size,
+        dog,
+        visual,
+        treats,
+        position: dog.position,
+      };
     });
 
     const camera = this.cameras.main;
@@ -142,8 +153,9 @@ export class GardenScene extends Phaser.Scene {
       dog.update(Math.min(delta, 50), next);
       entry.position = dog.position;
       visual.root.setPosition(dog.position.x, dog.position.y);
-      visual.update({ x: dog.position.x - was.x, y: dog.position.y - was.y }, dog.state);
-      entry.treat?.setVisible(dog.onTreat);
+      const active = dog.activeTreat;
+      visual.update({ x: dog.position.x - was.x, y: dog.position.y - was.y }, dog.state, { action: active?.action, rolling: dog.rolling });
+      for (const { treat, graphic } of entry.treats) graphic.setVisible(treat.show === 'always' || treat === active);
     }
     this.setNearest(nearestWithin(this.dogs, next, garden.interaction.radius));
   }
@@ -177,11 +189,15 @@ export class GardenScene extends Phaser.Scene {
   }
 
   /**
-   * Desenho provisório do chamado, logo à frente do focinho de quem come (o cachorro para no
-   * ponto do chamado e vira para a direita). Só a melancia existe; outro nome vira um petisco genérico.
+   * Objetos provisórios das manias. O cachorro para no ponto da mania virado para a direita:
+   * a melancia fica na frente do focinho; a rede, por cima de quem se esfrega embaixo; a
+   * cadeira, embaixo de quem senta. Nome desconhecido vira um petisco genérico.
    */
-  private drawTreat(treat: { name: string; x: number; y: number }): Phaser.GameObjects.Graphics {
-    const g = this.add.graphics({ x: treat.x + 30, y: treat.y + 2 }).setDepth(treat.y - 1).setVisible(false);
+  private drawTreat(treat: DogTreat): Phaser.GameObjects.Graphics {
+    const always = treat.show === 'always';
+    if (treat.name === 'rede') return this.drawHammock(treat).setVisible(always);
+    if (treat.name === 'cadeira') return this.drawChair(treat).setVisible(always);
+    const g = this.add.graphics({ x: treat.x + 30, y: treat.y + 2 }).setDepth(treat.y - 1).setVisible(always);
     g.fillStyle(0x364b36, 0.2);
     g.fillEllipse(0, 2, 40, 10);
     if (treat.name === 'melancia') {
@@ -201,6 +217,61 @@ export class GardenScene extends Phaser.Scene {
       g.fillStyle(0xd9a05b);
       g.fillCircle(0, -6, 8);
     }
+    return g;
+  }
+
+  /** Rede listrada atada entre dois esteios; fica na frente de quem está embaixo dela. */
+  private drawHammock(treat: DogTreat): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics({ x: treat.x, y: treat.y }).setDepth(treat.y + 2);
+    g.fillStyle(0x364b36, 0.18);
+    g.fillEllipse(0, 4, 150, 22);
+    g.fillStyle(0x7a5a43);
+    g.fillRoundedRect(-78, -70, 8, 72, 3);
+    g.fillRoundedRect(70, -70, 8, 72, 3);
+    // Corpo da rede: uma faixa curva (caída no meio), em listras rosa e azul.
+    const sag = (t: number) => -62 + Math.sin(t * Math.PI) * 30;
+    const stripes = [0xd8679a, 0x5b7fd1, 0xf2e6ef, 0xd8679a, 0x5b7fd1];
+    const band = 3.2;
+    stripes.forEach((stripe, i) => {
+      const points: Phaser.Math.Vector2[] = [];
+      for (let k = 0; k <= 20; k++) {
+        const t = k / 20;
+        points.push(new Phaser.Math.Vector2(-70 + 140 * t, sag(t) + i * band * Math.sin(t * Math.PI)));
+      }
+      for (let k = 20; k >= 0; k--) {
+        const t = k / 20;
+        points.push(new Phaser.Math.Vector2(-70 + 140 * t, sag(t) + (i + 1) * band * Math.sin(t * Math.PI) + 0.6));
+      }
+      g.fillStyle(stripe);
+      g.fillPoints(points, true);
+    });
+    g.lineStyle(1.5, 0xe8dcc2);
+    g.lineBetween(-74, -64, -64, -62);
+    g.lineBetween(74, -64, 64, -62);
+    return g;
+  }
+
+  /**
+   * Cadeira de fio azul, de lado, com o encosto à esquerda (o cachorro senta olhando pra direita).
+   * Desenhada em escala para caber um cachorro grande; o assento fica na altura `CHAIR_SEAT`.
+   */
+  private drawChair(treat: DogTreat): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics({ x: treat.x, y: treat.y }).setDepth(treat.y - 1).setScale(CHAIR_SEAT / 14);
+    g.fillStyle(0x364b36, 0.18);
+    g.fillEllipse(2, 2, 52, 10);
+    g.lineStyle(2.4, 0x4a4f63);
+    g.lineBetween(-20, 1, -16, -13);
+    g.lineBetween(22, 1, 18, -13);
+    g.lineBetween(-12, 1, -14, -13);
+    g.lineBetween(16, 1, 12, -13);
+    g.lineStyle(3, 0x3d6fd1);
+    g.strokeRoundedRect(-22, -50, 9, 38, 4);
+    g.lineStyle(1, 0x7fa4f0);
+    for (let y = -46; y < -14; y += 4) g.lineBetween(-21, y, -14, y);
+    g.fillStyle(0x3d6fd1);
+    g.fillRoundedRect(-22, -16, 46, 5, 2);
+    g.lineStyle(1, 0x7fa4f0);
+    for (let x = -19; x < 22; x += 4) g.lineBetween(x, -16, x, -11);
     return g;
   }
 

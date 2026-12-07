@@ -2,7 +2,10 @@ export type MemoryType = 'text' | 'photo' | 'video';
 
 export interface Memory {
   id: string;
-  dogId: string;
+  /** Cachorro dono da lembrança. Use `dogIds` quando ela for de mais de um. */
+  dogId?: string;
+  /** Lembrança compartilhada: aparece para cada um desses cachorros (ex.: Sadan e Meg na mesma foto). */
+  dogIds?: readonly string[];
   type: MemoryType | string;
   /** Marca conteúdo provisório; o painel avisa que é teste. */
   test?: boolean;
@@ -17,6 +20,11 @@ export interface Memory {
   height?: number;
 }
 
+/** Todos os cachorros de uma lembrança (um só, ou vários se for compartilhada). */
+export function dogsOf(memory: Memory): string[] {
+  return [...(memory.dogIds ?? []), ...(memory.dogId ? [memory.dogId] : [])];
+}
+
 /** Onde o histórico é guardado. É o `localStorage` do navegador, ou nada se ele não estiver disponível. */
 export interface HistoryStore {
   getItem(key: string): string | null;
@@ -28,7 +36,8 @@ const KEY = 'jardim-de-memorias:lembrancas-vistas';
 /**
  * Escolhe qual lembrança mostrar e lembra o que já foi visto.
  *
- * - Só lembranças do próprio cachorro (nunca de outro).
+ * - Só lembranças do próprio cachorro, incluindo as compartilhadas com ele (nunca de outro).
+ * - Lembrança compartilhada vista com um cachorro conta como vista para todos.
  * - Primeiro as ainda não vistas; quando todas foram vistas, recomeça a rodada daquele cachorro.
  * - Nunca repete a mesma em seguida, se houver outra.
  * - Guarda no navegador quando dá; se não der (aba anônima, bloqueio), funciona só durante a visita.
@@ -50,7 +59,7 @@ export class MemoryHistory {
   }
 
   choose(memories: readonly Memory[], dogId: string, random: () => number = Math.random): Memory | null {
-    const own = memories.filter((memory) => memory.dogId === dogId);
+    const own = memories.filter((memory) => dogsOf(memory).includes(dogId));
     if (own.length === 0) return null;
     let pool = own.filter((memory) => !this.seen.has(memory.id));
     if (pool.length === 0) {

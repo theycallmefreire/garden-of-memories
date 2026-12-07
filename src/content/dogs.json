@@ -49,14 +49,73 @@
       "followDistance": 50,
       "followMs": [4000, 8000],
       "cooldownMs": [15000, 30000],
-      "treat": {
-        "name": "melancia",
-        "x": 1180,
-        "y": 1760,
-        "everyMs": [45000, 90000],
-        "speed": 230,
-        "stayMs": [6000, 10000]
-      }
+      "treats": [
+        {
+          "name": "melancia",
+          "action": "eat",
+          "show": "during",
+          "x": 1180,
+          "y": 1760,
+          "everyMs": [45000, 90000],
+          "speed": 230,
+          "stayMs": [6000, 10000]
+        }
+      ]
+    }
+  },
+  {
+    "id": "sadan",
+    "name": "Sadan",
+    "pronoun": "ele",
+    "description": "O maior cachorro que eu já tive: branco com manchas amarelas e uma mancha em forma de digital bem no meio da testa. Ninguém sabe que raça ele era.",
+    "spawn": { "x": 2450, "y": 1050 },
+    "sprite": "provisional",
+    "appearance": {
+      "style": "hound",
+      "size": 1.55,
+      "coat": "#f3f0ea",
+      "patches": "#dcae63",
+      "ears": "#d39a4e",
+      "muzzle": "#4a403b",
+      "mark": "fingerprint",
+      "restPose": "sleep"
+    },
+    "behavior": {
+      "speed": 60,
+      "followSpeed": 120,
+      "footRadius": 18,
+      "restMs": [12000, 25000],
+      "wanderMs": [2000, 4000],
+      "wanderRadius": 180,
+      "approachRadius": 100,
+      "loseInterestRadius": 260,
+      "followDistance": 80,
+      "followMs": [2500, 5000],
+      "cooldownMs": [25000, 45000],
+      "rollChance": 0.3,
+      "rollMs": [3000, 6000],
+      "treats": [
+        {
+          "name": "rede",
+          "action": "rub",
+          "show": "always",
+          "x": 2250,
+          "y": 950,
+          "everyMs": [40000, 80000],
+          "speed": 80,
+          "stayMs": [6000, 10000]
+        },
+        {
+          "name": "cadeira",
+          "action": "sit",
+          "show": "always",
+          "x": 2650,
+          "y": 1150,
+          "everyMs": [50000, 100000],
+          "speed": 70,
+          "stayMs": [8000, 14000]
+        }
+      ]
     }
   }
 ]

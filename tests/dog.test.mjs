@@ -46,12 +46,21 @@ test('cada cachorro tem aparência própria e, se tiver chamado, o lugar dele é
     assert.ok(a && a.size > 0.3 && a.size < 2, `${dog.id}: porte inválido`);
     for (const key of ['coat', 'ears', 'muzzle']) assert.match(a[key], /^#[0-9a-f]{6}$/i, `${dog.id}: cor ${key}`);
     assert.ok(['ele', 'ela'].includes(dog.pronoun), `${dog.id}: pronome`);
-    const t = dog.behavior.treat;
-    if (!t) continue;
-    assert.ok(walkableFor(dog).canStand(t), `${dog.id}: ${t.name} em lugar não caminhável`);
-    assert.ok(t.speed > dog.behavior.speed, `${dog.id}: a corrida deveria ser mais rápida que o passeio`);
-    for (const key of ['everyMs', 'stayMs']) assert.ok(t[key][0] > 0 && t[key][0] <= t[key][1], `${dog.id}: ${key}`);
+    if (a.patches) assert.match(a.patches, /^#[0-9a-f]{6}$/i, `${dog.id}: cor das manchas`);
+    for (const t of dog.behavior.treats ?? []) {
+      assert.ok(walkableFor(dog).canStand(t), `${dog.id}: ${t.name} em lugar não caminhável`);
+      assert.ok(t.speed > dog.behavior.speed, `${dog.id}: ir até ${t.name} deveria ser mais rápido que o passeio`);
+      assert.ok(['eat', 'rub', 'sit'].includes(t.action ?? 'eat'), `${dog.id}: ação ${t.action}`);
+      assert.ok(['always', 'during'].includes(t.show ?? 'during'), `${dog.id}: show ${t.show}`);
+      for (const key of ['everyMs', 'stayMs']) assert.ok(t[key][0] > 0 && t[key][0] <= t[key][1], `${dog.id}: ${key}`);
+    }
+    const r = dog.behavior;
+    if (r.rollChance !== undefined) assert.ok(r.rollChance >= 0 && r.rollChance <= 1 && r.rollMs?.length === 2, `${dog.id}: rolar`);
   }
+  // Cachorros reais não nascem em cima uns dos outros.
+  for (let i = 0; i < dogs.length; i++)
+    for (let j = i + 1; j < dogs.length; j++)
+      assert.ok(Math.hypot(dogs[i].spawn.x - dogs[j].spawn.x, dogs[i].spawn.y - dogs[j].spawn.y) > 200, `${dogs[i].id} e ${dogs[j].id} nascem colados`);
 });
 
 test('Bibi: anda pouco, e quando o carro da melancia passa ela corre até lá, fica comendo e depois descansa', () => {
@@ -60,8 +69,9 @@ test('Bibi: anda pouco, e quando o carro da melancia passa ela corre até lá, f
   const b = bibi.behavior;
   const test = dogs.find((d) => d.test);
   assert.ok(b.speed < test.behavior.speed && b.restMs[0] > test.behavior.restMs[1], 'deveria ser mais parada que o cachorro de teste');
+  const melancia = b.treats.find((t) => t.name === 'melancia');
   // Encurta só a espera pelo carro, para o teste não durar 1 minuto.
-  const config = { ...bibi, behavior: { ...b, treat: { ...b.treat, everyMs: [3000, 3000] } } };
+  const config = { ...bibi, behavior: { ...b, treats: [{ ...melancia, everyMs: [3000, 3000] }] } };
   const walkable = walkableFor(bibi);
   const dog = new Dog(config, walkable, seeded(8));
   const states = new Set();
@@ -76,19 +86,21 @@ test('Bibi: anda pouco, e quando o carro da melancia passa ela corre até lá, f
     assert.ok(walkable.canStand(dog.position));
     if (dog.state === 'eating') {
       ate = true;
-      assert.ok(Math.hypot(dog.position.x - b.treat.x, dog.position.y - b.treat.y) < 8, 'comendo longe da melancia');
+      assert.ok(Math.hypot(dog.position.x - melancia.x, dog.position.y - melancia.y) < 8, 'comendo longe da melancia');
+      assert.equal(dog.activeTreat.name, 'melancia');
       assert.equal(dog.onTreat, true);
     }
   }
   assert.ok(states.has('running') && ate, 'não correu até a melancia');
   assert.equal(dog.state, 'resting', 'depois de comer deveria descansar');
   assert.ok(maxStep > b.speed / 60 + 1, 'a corrida deveria ser mais rápida que o passeio');
-  assert.ok(maxStep <= b.treat.speed / 60 + 1e-6, 'teletransporte');
+  assert.ok(maxStep <= melancia.speed / 60 + 1e-6, 'teletransporte');
+  assert.equal(dog.activeTreat, null);
 });
 
 test('o chamado vence o acompanhamento: a Bibi larga o visitante para ir atrás da melancia', () => {
   const bibi = dogs.find((d) => d.id === 'bibi');
-  const config = { ...bibi, behavior: { ...bibi.behavior, treat: { ...bibi.behavior.treat, everyMs: [2000, 2000] } } };
+  const config = { ...bibi, behavior: { ...bibi.behavior, treats: bibi.behavior.treats.map((t) => ({ ...t, everyMs: [2000, 2000] })) } };
   const dog = new Dog(config, walkableFor(bibi), seeded(9));
   const visitor = { x: bibi.spawn.x + 60, y: bibi.spawn.y };
   dog.update(1000 / 60, visitor);
@@ -248,4 +260,60 @@ test('destino atrás de uma parede não prende o cachorro: troca de destino sem 
   }
   assert.ok(touchedWall, 'deveria ter tentado ir até a parede');
   assert.ok(reachedLeft, 'deveria ter desistido do lado bloqueado e passeado para o outro lado');
+});
+
+test('Sadan: grandão, dorme muito, quase não liga para o visitante', () => {
+  const sadan = dogs.find((d) => d.id === 'sadan');
+  assert.ok(sadan, 'Sadan não cadastrado');
+  const b = sadan.behavior;
+  assert.ok(sadan.appearance.size >= 1.4, 'deveria ser o maior');
+  assert.ok(dogs.every((d) => d.appearance.size <= sadan.appearance.size), 'deveria ser o maior de todos');
+  assert.equal(sadan.appearance.mark, 'fingerprint');
+  assert.ok(b.restMs[0] >= 10000, 'deveria dormir bastante');
+  assert.ok(b.approachRadius <= 110 && b.followMs[1] <= 6000, 'deveria ligar pouco para o visitante');
+  assert.deepEqual(b.treats.map((t) => [t.name, t.action, t.show]), [['rede', 'rub', 'always'], ['cadeira', 'sit', 'always']]);
+});
+
+test('Sadan vai se esfregar embaixo da rede e sentar na cadeira, uma mania por vez', () => {
+  const sadan = dogs.find((d) => d.id === 'sadan');
+  const b = sadan.behavior;
+  const config = { ...sadan, behavior: { ...b, rollChance: 0, treats: b.treats.map((t, i) => ({ ...t, everyMs: [2000 + i * 25000, 2000 + i * 25000], stayMs: [3000, 3000] })) } };
+  const walkable = walkableFor(sadan);
+  const dog = new Dog(config, walkable, seeded(12));
+  const done = [];
+  let prev = { ...dog.position };
+  for (let frame = 0; frame < 60 * 90 && done.length < 2; frame++) {
+    dog.update(1000 / 60, far);
+    assert.ok(walkable.canStand(dog.position));
+    const step = Math.hypot(dog.position.x - prev.x, dog.position.y - prev.y);
+    assert.ok(step <= Math.max(...b.treats.map((t) => t.speed)) / 60 + 1e-6, 'teletransporte');
+    prev = { ...dog.position };
+    const t = dog.activeTreat;
+    if (dog.state === 'eating' && t && done.at(-1) !== t.name) {
+      assert.ok(Math.hypot(dog.position.x - t.x, dog.position.y - t.y) < 8, `${t.name}: longe do lugar`);
+      done.push(t.name);
+    }
+  }
+  assert.deepEqual(done, ['rede', 'cadeira']);
+});
+
+test('rolar de barriga pra cima acontece no começo do descanso, às vezes, e termina antes do descanso', () => {
+  const sadan = dogs.find((d) => d.id === 'sadan');
+  const config = { ...sadan, behavior: { ...sadan.behavior, treats: [] } };
+  let rolls = 0;
+  let rests = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+    const dog = new Dog(config, walkableFor(sadan), seeded(seed));
+    let wasResting = false;
+    let rolledThisRest = false;
+    for (let frame = 0; frame < 60 * 120; frame++) {
+      dog.update(1000 / 60, far);
+      const resting = dog.state === 'resting';
+      if (resting && !wasResting) { rests++; rolledThisRest = false; }
+      if (dog.rolling && !rolledThisRest) { rolls++; rolledThisRest = true; }
+      if (dog.rolling) assert.equal(dog.state, 'resting');
+      wasResting = resting;
+    }
+  }
+  assert.ok(rests > 10 && rolls > 0 && rolls < rests, `rolou ${rolls} de ${rests} descansos`);
 });

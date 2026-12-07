@@ -1,8 +1,8 @@
 # SDD — Jardim de Memórias
 
-Versão: 0.6.0  
+Versão: 0.7.0  
 Atualizado em: 07/12/2026  
-Estado: fases 1 a 4 concluídas; fase 5 sem vídeo. Primeiro cachorro real, a Bibi, com comportamento, aparência provisória e lembranças próprias; o cachorro de teste continua no jardim  
+Estado: fases 1 a 4 concluídas; fase 5 sem vídeo. Dois cachorros reais, Bibi e Sadan, cada um com comportamento, aparência provisória e lembranças próprias; o cachorro de teste continua no jardim  
 Nome do projeto: provisório
 
 ## 1. Propósito
@@ -31,6 +31,8 @@ O sucesso é uma visita acolhedora e simples de usar em computador e celular. N�
 | D14 | 07/12/2026 | Comportamento, lembranças e aparência são particulares de cada cachorro. Até os desenhos chegarem, cada um tem uma aparência provisória própria (porte, cores, pose). |
 | D15 | 07/12/2026 | O cachorro de teste continua no jardim junto dos cachorros reais. |
 | D16 | 07/12/2026 | Primeiro cachorro real: Bibi, poodle cinza, pequena; as fotos enviadas pelo autor entram como lembranças. |
+| D17 | 07/12/2026 | Uma lembrança pode ser compartilhada por mais de um cachorro (ex.: foto do Sadan com a Meg). |
+| D18 | 07/12/2026 | Histórias contadas pelo autor podem ser reescritas em textos curtos, um detalhe da vida do cachorro por lembrança, mantendo os fatos e a voz dele. |
 
 O pedido original de os cachorros acompanharem o visitante permanece previsto. A frequência e as condições serão ajustadas ao perfil de cada um.
 
@@ -106,11 +108,12 @@ Implementado na fase 3 (`src/game/dog.ts`), com três estados: descansando, pass
 | `followMs` | Por quanto tempo acompanha antes de cansar e voltar a descansar (faixa sorteada) |
 | `cooldownMs` | Depois de parar de acompanhar, por quanto tempo ignora o visitante, para não grudar de novo na hora (faixa sorteada) |
 | `footRadius` | Base dos pés, para colisão |
-| `treat` | Opcional. Chamado especial: a cada `everyMs` o cachorro larga tudo (até o visitante), corre a `speed` até `x, y` e fica `stayMs` ali; depois descansa. `name` escolhe o desenho (hoje só `melancia`). Se não conseguir chegar, desiste daquela vez |
+| `treats` | Opcional. Lista de manias com lugar; cada uma tem seu relógio, uma por vez. A cada `everyMs` o cachorro larga tudo (até o visitante), vai a `speed` até `x, y` e fica `stayMs` ali fazendo `action` (`eat` comer, `rub` se esfregar, `sit` sentar); depois descansa. `name` escolhe o objeto (`melancia`, `rede`, `cadeira`); `show: always` deixa o objeto sempre no jardim, `during` só na hora. Se não conseguir chegar, desiste daquela vez |
+| `rollChance`, `rollMs` | Opcional. Chance de, ao deitar, rolar de barriga pra cima primeiro, e por quanto tempo |
 
-Se o cachorro fica 1,2 s sem avançar rumo ao destino (um obstáculo no caminho), escolhe outro destino. O sorteio de cada cachorro é semeado pelo id, então o jeito de passear se repete entre sessões. Quando houver perfis reais, “acompanha sempre”, “só às vezes” ou “nunca” podem virar mais um campo; hoje todo cachorro acompanha quem chega perto. Estados: descansando, passeando, acompanhando, correndo (chamado) e comendo (chamado).
+Se o cachorro fica 1,2 s sem avançar rumo ao destino (um obstáculo no caminho), escolhe outro destino. O sorteio de cada cachorro é semeado pelo id, então o jeito de passear se repete entre sessões. Quando houver perfis reais, “acompanha sempre”, “só às vezes” ou “nunca” podem virar mais um campo; hoje todo cachorro acompanha quem chega perto. Estados: descansando (às vezes rolando), passeando, acompanhando, indo para uma mania e fazendo a mania.
 
-Aparência provisória (`appearance`): `style` (`basic` ou `poodle`), `size` (1 = médio; 0,8 = pequeno), cores `coat`, `ears`, `muzzle` e `restPose` opcional (`pawInMouth`: deitada com a patinha na boca). Serve só até os sprites; ao trocar, manter o ponto de referência nos pés. `pronoun` (`ele`/`ela`) acerta o aviso “clique nele/nela”.
+Aparência provisória (`appearance`): `style` (`basic`, `poodle` ou `hound`), `size` (1 = médio; 0,8 = pequeno; 1,55 = o Sadan), cores `coat`, `ears`, `muzzle`, `patches` opcional (manchas), `mark` opcional (`fingerprint`: a digital na testa do Sadan) e `restPose` opcional (`pawInMouth`: deitada com a patinha na boca; `sleep`: deitado dormindo). O estilo `hound` também tem poses de barriga pra cima, sentado (na cadeira) e se esfregando. O porte aumenta a área de clique. Serve só até os sprites; ao trocar, manter o ponto de referência nos pés. `pronoun` (`ele`/`ela`) acerta o aviso “clique nele/nela”.
 
 Cada cachorro terá identificador estável e posição inicial própria. Desconexão não afeta a simulação já carregada, mas novas mídias podem não estar disponíveis. Ausência de um perfil real não autoriza inventar personalidade: apenas personagens de teste explicitamente identificados poderão ser usados no protótipo.
 
@@ -126,7 +129,7 @@ Separar conteúdo da lógica. Cadastros em JSON:
 
 Coordenadas ficam em unidades do mundo (o mundo atual tem 3600 × 2800; a ilha ocupa aproximadamente x 590–3080 e y 430–2310). A ilha é um contorno de pontos de controle suavizado no código; o mesmo contorno serve para desenhar e para colidir. Testes automáticos conferem que o ponto inicial é caminhável, que as árvores estão dentro da ilha e que há céu em volta.
 
-Campos mínimos para cachorros na fase de cadastro: `id`, `name`, `description`, `spawn`, `sprite`, `behavior`. Campos mínimos para lembranças: `id`, `dogId`, `type` e conteúdo apropriado ao tipo. Lembranças de texto e foto já são consumidas: `title` opcional e `text` com parágrafos separados por linha em branco, sempre exibido como texto puro. Foto: `src` (caminho relativo, hoje em `public/lembrancas/<cachorro>/`), `alt` obrigatório, `width` e `height` (reservam o espaço). Fotos publicadas são cópias sem metadados. Os testes conferem ids únicos, cachorro existente, tipo conhecido, texto presente e que o cachorro de teste só tenha lembranças marcadas como teste.
+Campos mínimos para cachorros na fase de cadastro: `id`, `name`, `description`, `spawn`, `sprite`, `behavior`. Campos mínimos para lembranças: `id`, `dogId` (ou `dogIds`, para lembrança compartilhada), `type` e conteúdo apropriado ao tipo. Uma compartilhada pode citar um cachorro que ainda vai ser cadastrado; vista com um, conta como vista para todos. Lembranças de texto e foto já são consumidas: `title` opcional e `text` com parágrafos separados por linha em branco, sempre exibido como texto puro. Foto: `src` (caminho relativo, hoje em `public/lembrancas/<cachorro>/`), `alt` obrigatório, `width` e `height` (reservam o espaço). Fotos publicadas são cópias sem metadados. Os testes conferem ids únicos, cachorro existente, tipo conhecido, texto presente e que o cachorro de teste só tenha lembranças marcadas como teste.
 
 Fotos precisam de texto alternativo. Vídeos precisam de capa e descrição, com legenda/transcrição quando houver fala relevante. Textos usam conteúdo literal. IDs não mudam ao renomear um cachorro ou substituir uma imagem.
 
@@ -231,6 +234,7 @@ Propostas a validar durante o protótipo (pausa ao abrir lembrança e raio de in
 | 04/12/2026 | 0.1.0 | Consolidação das decisões da conversa, arquitetura, requisitos e plano incremental. |
 | 06/12/2026 | 0.2.0 | Decisões D11–D13 (jardim maior que a tela com câmera, tela inteira adaptável, arte provisória simples). Fase 1 reformulada e concluída: ilha em formato orgânico, área caminhável compartilhável, troncos sólidos, profundidade, enquadramento por tamanho de tela, setas. Estado dos requisitos e módulos documentados. |
 | 06/12/2026 | 0.3.0 | Fase 1 aprovada pelo autor. Fase 2 concluída: manche de toque proporcional (`src/game/touch.ts`), combinado com o teclado; `stepFor` passa a tratar a direção como intensidade de 0 a 1 em vez de sempre normalizar para velocidade máxima. Falta medir num aparelho de celular real (RF03, item 2.5 do FASES). |
+| 07/12/2026 | 0.7.0 | Decisões D17–D18. Bibi aprovada. Sadan: várias manias por cachorro (`treats`, com ação e objeto fixo ou temporário), rolar no chão, estilo `hound` com manchas e marca na testa, área de clique pelo porte, lembranças compartilhadas (`dogIds`). |
 | 07/12/2026 | 0.6.0 | Decisões D14–D16. Bibi, primeiro cachorro real: chamado genérico (`treat`), aparência provisória por cachorro, pronome. Fase 5 sem vídeo: foto com `alt`, sorteio sem repetição, histórico no navegador, foto indisponível com nova tentativa. RF11 (foto), RF12 e RF14 atualizados. |
 | 07/12/2026 | 0.5.0 | Fase 3 aprovada. Fase 4 concluída: brilho e aviso em texto ao chegar perto, painel de lembrança por clique, toque, E ou Espaço, pausa do jardim, fechar por botão/Esc/toque fora, primeira lembrança de teste. RF09, RF10 e RF12 implementados; RF11 só texto. |
 | 07/12/2026 | 0.4.1 | Correção relatada pelo autor: com o trote quase igual à velocidade do visitante, o cachorro nunca desistia de acompanhar. Agora ele cansa depois de `followMs`, ignora o visitante por `cooldownMs`, e o trote caiu de 150 para 135. |

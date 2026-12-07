@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hitTest, nearestWithin } from '../src/game/interaction.ts';
 import { existsSync } from 'node:fs';
-import { MemoryHistory, paragraphs } from '../src/game/memories.ts';
+import { MemoryHistory, dogsOf, paragraphs } from '../src/game/memories.ts';
 import garden from '../src/content/garden.json' with { type: 'json' };
 import dogs from '../src/content/dogs.json' with { type: 'json' };
 import memories from '../src/content/memories.json' with { type: 'json' };
@@ -35,11 +35,23 @@ test('clique/toque no corpo de um cachorro ao alcance abre; no chão vazio ou nu
   assert.equal(hitTest([a, b], { x: 1024, y: 1060 - config.bodyOffsetY }, visitor, config)?.id, 'b');
 });
 
+test('cachorro grande tem área de clique maior e o corpo mais alto', () => {
+  const big = { id: 'grande', position: { x: 1000, y: 1060 }, size: 1.6 };
+  const tapHigh = { x: 1000, y: 1060 - config.bodyOffsetY * 1.6 - config.hitRadius * 1.3 };
+  assert.equal(hitTest([big], tapHigh, visitor, config)?.id, 'grande');
+  const small = { id: 'pequeno', position: { x: 1000, y: 1060 }, size: 1 };
+  assert.equal(hitTest([small], tapHigh, visitor, config), null);
+});
+
 test('cadastro de lembranças: ids únicos, cachorro existente, tipo conhecido e conteúdo presente', () => {
   const dogIds = new Set(dogs.map((d) => d.id));
   assert.equal(new Set(memories.map((m) => m.id)).size, memories.length, 'ids repetidos');
   for (const m of memories) {
-    assert.ok(dogIds.has(m.dogId), `${m.id}: cachorro ${m.dogId} não existe`);
+    const owners = dogsOf(m);
+    assert.ok(owners.length > 0, `${m.id}: sem cachorro`);
+    // Compartilhada pode citar um cachorro que ainda vai ser cadastrado (ex.: a Meg), mas pelo menos um precisa existir.
+    assert.ok(owners.some((id) => dogIds.has(id)), `${m.id}: nenhum dos cachorros ${owners} existe`);
+    for (const id of owners) assert.match(id, /^[a-z0-9-]+$/, `${m.id}: id de cachorro estranho "${id}"`);
     assert.ok(['text', 'photo', 'video'].includes(m.type), `${m.id}: tipo ${m.type}`);
     if (m.type === 'text') assert.ok(paragraphs(m.text).length > 0, `${m.id}: texto vazio`);
     if (m.type === 'photo') {
@@ -50,7 +62,7 @@ test('cadastro de lembranças: ids únicos, cachorro existente, tipo conhecido e
   }
   // Cachorro de teste só pode ter lembranças marcadas como teste.
   for (const dog of dogs.filter((d) => d.test)) {
-    for (const m of memories.filter((x) => x.dogId === dog.id)) assert.equal(m.test, true, `${m.id} deveria estar marcada como teste`);
+    for (const m of memories.filter((x) => dogsOf(x).includes(dog.id))) assert.equal(m.test, true, `${m.id} deveria estar marcada como teste`);
   }
 });
 
@@ -75,6 +87,21 @@ test('sorteio: só lembranças do próprio cachorro, todas antes de repetir, nun
   for (let i = 0; i + 3 <= 30; i += 3) assert.equal(new Set(shown.slice(i, i + 3)).size, 3, `rodada ${i / 3} repetiu antes de mostrar todas`);
   for (let i = 1; i < shown.length; i++) assert.notEqual(shown[i], shown[i - 1], 'repetiu em seguida');
   assert.equal(history.choose(list, 'z'), null);
+});
+
+test('lembrança compartilhada aparece para os dois cachorros e, vista com um, conta como vista para o outro', () => {
+  const list = [
+    { id: 's1', dogId: 's', type: 'text', text: '1' },
+    { id: 'junto', dogIds: ['s', 'm'], type: 'text', text: 'os dois' },
+    { id: 'm1', dogId: 'm', type: 'text', text: '2' },
+  ];
+  const history = new MemoryHistory(memoryStore());
+  const fromS = [history.choose(list, 's', () => 0).id, history.choose(list, 's', () => 0).id];
+  assert.deepEqual([...fromS].sort(), ['junto', 's1']);
+  assert.equal(history.choose(list, 'm', () => 0).id, 'm1', 'a compartilhada já foi vista pelo Sadan');
+  assert.deepEqual(dogsOf(list[1]), ['s', 'm']);
+  const real = memories.find((m) => m.id === 'sadan-meg-foto-01');
+  assert.ok(real && dogsOf(real).includes('sadan') && dogsOf(real).includes('meg'));
 });
 
 test('cachorro com uma lembrança só: mostra sempre ela', () => {

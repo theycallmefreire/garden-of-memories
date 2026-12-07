@@ -22,7 +22,7 @@ Status: `[ ]` pendente; `[x]` concluído; `[~]` feito, mas falta a conferência 
 | 4 | Uma interação completa | Concluída |
 | 5 | Foto, vídeo e sorteio | Foto e sorteio prontos; falta vídeo |
 | 6 | Muitos cachorros e conteúdo validado | — |
-| 7 | Primeiro cachorro real e arte | Bibi cadastrada (falta sua conferência); desenhos dependem do primo |
+| 7 | Primeiro cachorro real e arte | Bibi aprovada; Sadan cadastrado (falta sua conferência); desenhos dependem do primo |
 | 8 | Jardim com identidade | — |
 | 9 | Publicar a primeira visita | — |
 | 10 | Melhorias contínuas | — |
@@ -142,7 +142,7 @@ Depende do fluxo básico e do primeiro material do autor/primo.
 - [ ] 7.4 Trocar o visitante provisório (`src/game/visitor.ts`) pelo sprite do visitante.
 - [ ] 7.5 Acrescentar animações gradualmente.
 - [x] 7.6 Associar primeiras lembranças reais: 3 textos com as palavras do autor e 4 fotos da Bibi.
-- [~] 7.7 Conferir com o autor se o jeito do cachorro faz sentido; revisar o enquadramento da câmera com os sprites reais.
+- [x] 7.7 Conferir com o autor se o jeito do cachorro faz sentido: Bibi aprovada em 07/12/2026 ("ficou perfeito"). Revisar o enquadramento da câmera quando chegarem os sprites reais.
 
 Enquanto os desenhos não chegam, cada cachorro tem uma **aparência provisória própria** (`appearance` em `dogs.json`: estilo, porte, cores e pose de descanso). A Bibi é uma poodle pequena (80% do tamanho), cacheada, cinza-clara com orelhas escuras, que descansa deitada com a patinha na boca.
 
@@ -157,6 +157,25 @@ Como o jeito da Bibi virou comportamento:
 | Saía correndo louca quando ouvia o carro da melancia | A cada 45–90 s o "carro passa": aparece um "!" sobre ela, ela larga tudo (até o visitante) e corre (230, mais rápido que o visitante) até a fatia de melancia, come de 6 a 10 s e depois deita |
 
 Aceite: primeiro cachorro reconhecível e conteúdo correto, sem depender de editar a lógica compartilhada. Repetir este ciclo para cada cachorro novo.
+
+### Sadan (segundo cachorro real, 07/12/2026)
+
+- [x] Cadastro, aparência provisória, comportamento e lembranças.
+- [~] Conferência do autor.
+
+Ele trouxe três recursos novos, que servem para os próximos: **várias manias por cachorro** (`treats`, cada uma com seu relógio), **objetos fixos no jardim** (a rede e a cadeira ficam sempre lá; a melancia só aparece na hora) e **lembranças compartilhadas** (`dogIds`: a foto do Sadan com a Meg já aparece para os dois quando a Meg for cadastrada).
+
+| O que o autor contou | No jogo |
+| --- | --- |
+| O maior que ele já teve, ~100 kg, raça desconhecida | Desenho provisório "grandão" com 155% do porte médio — o maior do jardim (há um teste garantindo) |
+| Branco com manchas amarelas e uma digital no meio da testa | Corpo branco com manchas amarelas, orelhas amarelas caídas, focinho escuro e a marca em forma de digital na testa |
+| Bem calmo, dormia bastante | Passeia devagar (60) e dorme de 12 a 25 s entre passeios curtos, deitado de olho fechado |
+| Adorava que coçassem as costas; ia se esfregar embaixo da rede | A cada 40–80 s vai até a rede listrada e fica se esfregando embaixo dela |
+| Se coçava se esfregando no chão e ficava fofinho | Em ~30% dos descansos, primeiro rola de barriga pra cima, balançando, por 3–6 s |
+| Gostava de sentar nas cadeiras (e a vó não deixava muito) | A cada 50–100 s vai até a cadeira azul, senta e fica um pouco |
+| Praticamente nem ligava para as pessoas | Só percebe o visitante bem de perto e acompanha pouco (2,5–5 s), depois demora a dar atenção de novo |
+
+Fugir atrás do tio, as brigas na rua e o cheiro de carniça ficaram como histórias, não como comportamento. São 10 textos reescritos a partir das palavras do autor, um detalhe da vida dele por vez, e 4 fotos (uma com a Meg).
 
 ## Fase 8 — Jardim com identidade
 
@@ -209,5 +228,7 @@ Aceite por atualização: conteúdo validado, fluxo principal preservado, regist
 | 07/12/2026 | Fase 4: brilho e aviso ao chegar perto, painel de lembrança (clique, toque, E/Espaço), pausa, fechar por botão/Esc/fora, lembrança de teste | `pnpm check` sem erros; 39 testes passando (7 novos: alcance, clique no corpo, cadastro de lembranças, lembrança só do próprio cachorro, parágrafos, manche sem captura); no navegador (computador e celular emulado): brilho e aviso aparecem ao chegar perto, E/Espaço/clique/toque abrem um único painel, jardim pausa e WASD não move com o painel aberto, Esc/botão fecham e devolvem o foco, toque no cachorro na metade de baixo não liga o manche, toque no chão ainda liga | Chrome sem placa de vídeo; falta conferência 4.7 do autor |
 | 07/12/2026 | Fase 4 aprovada pelo autor | Conferência direta do autor | — |
 | 07/12/2026 | Bibi, o primeiro cachorro real: cadastro, aparência provisória (poodle, patinha na boca), chamado do carro da melancia, 3 textos e 4 fotos; fase 5 sem vídeo (foto, sorteio sem repetição, histórico local, foto indisponível) | `pnpm check` sem erros; 44 testes passando (5 novos: aparência e chamado válidos, corrida até a melancia sem teletransporte, chamado vence o acompanhamento, sorteio sem repetir, histórico persistente e com navegador bloqueado); no navegador: 7 aberturas mostraram as 7 lembranças sem repetir, melancia aparece com o "!" e ela corre até lá, pose deitada, foto com falha simulada mostra aviso e carrega no "tentar de novo" | Chrome sem placa de vídeo; falta conferência 7.7 do autor; sem vídeos ainda |
+| 07/12/2026 | Bibi aprovada pelo autor | Conferência direta do autor | — |
+| 07/12/2026 | Sadan: cadastro, desenho grandão com a digital na testa (em pé, dormindo, de barriga pra cima, sentado na cadeira, embaixo da rede), várias manias com objetos fixos (rede, cadeira), rolar no chão, 10 textos e 4 fotos, lembrança compartilhada com a Meg; área de clique proporcional ao porte | `pnpm check` sem erros; 49 testes passando (5 novos: Sadan maior de todos e pouco ligado ao visitante, rede e cadeira uma por vez sem teletransporte, rolar só no começo do descanso, clique em cachorro grande, lembrança compartilhada vista por um conta para o outro); no navegador: todas as poses, rede e cadeira no cantinho dele, clique alto no corpo abre, foto em pé com a Meg inteira no celular | Chrome sem placa de vídeo; falta sua conferência; a Meg ainda não está cadastrada |
 
-Próxima tarefa: **7.7 — sua conferência da Bibi**, depois **5.3/5.4 — vídeos** (quando houver um vídeo) ou o próximo cachorro.
+Próxima tarefa: **sua conferência do Sadan**, depois o próximo cachorro (a Meg já tem uma lembrança esperando) ou **5.3/5.4 — vídeos**, quando houver um vídeo.
