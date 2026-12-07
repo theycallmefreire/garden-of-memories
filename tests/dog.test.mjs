@@ -40,6 +40,63 @@ test('cadastro de cachorros: ids únicos, cachorro de teste marcado, nascimento 
   assert.ok(dogs.some((d) => d.test === true), 'o cachorro provisório precisa estar marcado como teste');
 });
 
+test('cada cachorro tem aparência própria e, se tiver chamado, o lugar dele é caminhável', () => {
+  for (const dog of dogs) {
+    const a = dog.appearance;
+    assert.ok(a && a.size > 0.3 && a.size < 2, `${dog.id}: porte inválido`);
+    for (const key of ['coat', 'ears', 'muzzle']) assert.match(a[key], /^#[0-9a-f]{6}$/i, `${dog.id}: cor ${key}`);
+    assert.ok(['ele', 'ela'].includes(dog.pronoun), `${dog.id}: pronome`);
+    const t = dog.behavior.treat;
+    if (!t) continue;
+    assert.ok(walkableFor(dog).canStand(t), `${dog.id}: ${t.name} em lugar não caminhável`);
+    assert.ok(t.speed > dog.behavior.speed, `${dog.id}: a corrida deveria ser mais rápida que o passeio`);
+    for (const key of ['everyMs', 'stayMs']) assert.ok(t[key][0] > 0 && t[key][0] <= t[key][1], `${dog.id}: ${key}`);
+  }
+});
+
+test('Bibi: anda pouco, e quando o carro da melancia passa ela corre até lá, fica comendo e depois descansa', () => {
+  const bibi = dogs.find((d) => d.id === 'bibi');
+  assert.ok(bibi, 'Bibi não cadastrada');
+  const b = bibi.behavior;
+  const test = dogs.find((d) => d.test);
+  assert.ok(b.speed < test.behavior.speed && b.restMs[0] > test.behavior.restMs[1], 'deveria ser mais parada que o cachorro de teste');
+  // Encurta só a espera pelo carro, para o teste não durar 1 minuto.
+  const config = { ...bibi, behavior: { ...b, treat: { ...b.treat, everyMs: [3000, 3000] } } };
+  const walkable = walkableFor(bibi);
+  const dog = new Dog(config, walkable, seeded(8));
+  const states = new Set();
+  let prev = { ...dog.position };
+  let maxStep = 0;
+  let ate = false;
+  for (let frame = 0; frame < 60 * 30 && !(ate && dog.state === 'resting'); frame++) {
+    dog.update(1000 / 60, far);
+    states.add(dog.state);
+    maxStep = Math.max(maxStep, Math.hypot(dog.position.x - prev.x, dog.position.y - prev.y));
+    prev = { ...dog.position };
+    assert.ok(walkable.canStand(dog.position));
+    if (dog.state === 'eating') {
+      ate = true;
+      assert.ok(Math.hypot(dog.position.x - b.treat.x, dog.position.y - b.treat.y) < 8, 'comendo longe da melancia');
+      assert.equal(dog.onTreat, true);
+    }
+  }
+  assert.ok(states.has('running') && ate, 'não correu até a melancia');
+  assert.equal(dog.state, 'resting', 'depois de comer deveria descansar');
+  assert.ok(maxStep > b.speed / 60 + 1, 'a corrida deveria ser mais rápida que o passeio');
+  assert.ok(maxStep <= b.treat.speed / 60 + 1e-6, 'teletransporte');
+});
+
+test('o chamado vence o acompanhamento: a Bibi larga o visitante para ir atrás da melancia', () => {
+  const bibi = dogs.find((d) => d.id === 'bibi');
+  const config = { ...bibi, behavior: { ...bibi.behavior, treat: { ...bibi.behavior.treat, everyMs: [2000, 2000] } } };
+  const dog = new Dog(config, walkableFor(bibi), seeded(9));
+  const visitor = { x: bibi.spawn.x + 60, y: bibi.spawn.y };
+  dog.update(1000 / 60, visitor);
+  assert.equal(dog.state, 'following');
+  for (let frame = 0; frame < 60 * 3; frame++) dog.update(1000 / 60, visitor);
+  assert.ok(dog.onTreat, `deveria ter saído correndo (estado: ${dog.state})`);
+});
+
 test('nova sessão começa sempre no mesmo lugar', () => {
   const a = new Dog(config, walkableFor(config), seeded(1));
   const b = new Dog(config, walkableFor(config), seeded(999));

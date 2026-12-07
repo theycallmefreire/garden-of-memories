@@ -1,8 +1,8 @@
 # SDD — Jardim de Memórias
 
-Versão: 0.4.1  
+Versão: 0.6.0  
 Atualizado em: 07/12/2026  
-Estado: fases 1 a 3 concluídas (caminhar no computador e no celular; um cachorro de teste passeia e acompanha); próxima etapa é a primeira interação (brilho e lembrança)  
+Estado: fases 1 a 4 concluídas; fase 5 sem vídeo. Primeiro cachorro real, a Bibi, com comportamento, aparência provisória e lembranças próprias; o cachorro de teste continua no jardim  
 Nome do projeto: provisório
 
 ## 1. Propósito
@@ -28,6 +28,9 @@ O sucesso é uma visita acolhedora e simples de usar em computador e celular. N�
 | D11 | 06/12/2026 | O jardim é maior que a tela e a câmera acompanha o visitante. Ao se aproximar da borda, o visitante percebe que o jardim flutua no céu. Motivo: haverá pelo menos 10 cachorros e outros elementos. |
 | D12 | 06/12/2026 | O jogo ocupa a tela inteira e se adapta ao formato dela (celular em pé ou deitado, computador). No celular o visitante precisa aparecer grande; no computador, um pouco maior que no esboço inicial. |
 | D13 | 06/12/2026 | Visitante, árvores e cenário atuais são provisórios e simples. Serão substituídos pelos desenhos do primo; não investir em animações elaboradas da arte provisória. |
+| D14 | 07/12/2026 | Comportamento, lembranças e aparência são particulares de cada cachorro. Até os desenhos chegarem, cada um tem uma aparência provisória própria (porte, cores, pose). |
+| D15 | 07/12/2026 | O cachorro de teste continua no jardim junto dos cachorros reais. |
+| D16 | 07/12/2026 | Primeiro cachorro real: Bibi, poodle cinza, pequena; as fotos enviadas pelo autor entram como lembranças. |
 
 O pedido original de os cachorros acompanharem o visitante permanece previsto. A frequência e as condições serão ajustadas ao perfil de cada um.
 
@@ -35,10 +38,11 @@ O pedido original de os cachorros acompanharem o visitante permanece previsto. A
 
 Estas decisões são defaults técnicos revisáveis, não características pessoais confirmadas dos cachorros:
 
-- Pausar a simulação enquanto uma lembrança está aberta; continuar do mesmo ponto ao fechar.
+- Pausar a simulação enquanto uma lembrança está aberta; continuar do mesmo ponto ao fechar. *(Implementado.)*
 - Parar a simulação quando a aba estiver oculta e limpar comandos de movimento ao perder foco. *(Implementado: o Phaser pausa a aba oculta; os controles se limpam ao perder foco.)*
 - Setas do teclado como alternativa ao WASD, por acessibilidade. *(Implementado.)*
-- Uma lembrança por vez, sem menu obrigatório entre clicar no cachorro e abrir o conteúdo.
+- Uma lembrança por vez, sem menu obrigatório entre clicar no cachorro e abrir o conteúdo. *(Implementado.)*
+- Interagir com o cachorro mais próximo pelas teclas **E** ou **Espaço**; alcance de 110 unidades, cobrindo o cachorro que está acompanhando. *(Implementado; valores em `garden.json` → `interaction`.)*
 - Foto/texto aparecem ao abrir; vídeo mostra capa e controles e só baixa/reproduz depois de uma ação explícita.
 - Preferir lembranças ainda não vistas; repetir apenas depois de percorrer o conjunto elegível, sem repetição imediata quando houver alternativas.
 - Gravar preferências e histórico no navegador quando disponível, sem impedir a visita se o armazenamento falhar.
@@ -70,12 +74,12 @@ Sessão significa uma execução da página. Esconder e reabrir a aba não reini
 | RF06 | Instanciar cachorros em posições fixas | Duas novas sessões começam com as mesmas posições configuradas | Implementado e testado (cachorro de teste) |
 | RF07 | Passear e pausar naturalmente | Cachorros alternam ações sem atravessar obstáculos | Implementado e testado (cachorro de teste) |
 | RF08 | Acompanhar visitante conforme perfil | Manter distância e retomar passeio ao encerrar acompanhamento | Implementado e testado (cachorro de teste); perfis reais pendentes |
-| RF09 | Indicar cachorro próximo | Brilho/contorno e indicação acessível dentro do raio de interação | Pendente |
-| RF10 | Abrir lembrança por clique/toque | Fora do raio, não abrir; dentro, resolver apenas um alvo | Pendente |
-| RF11 | Exibir foto, vídeo e texto | Painel legível, fechável e sem executar HTML do conteúdo | Pendente |
-| RF12 | Selecionar conteúdo daquele cachorro | Nunca exibir conteúdo de outro cachorro por falta de opções | Pendente |
+| RF09 | Indicar cachorro próximo | Brilho/contorno e indicação acessível dentro do raio de interação | Implementado (halo + aviso em texto com `aria-live`) |
+| RF10 | Abrir lembrança por clique/toque | Fora do raio, não abrir; dentro, resolver apenas um alvo | Implementado e testado (também por E/Espaço) |
+| RF11 | Exibir foto, vídeo e texto | Painel legível, fechável e sem executar HTML do conteúdo | Texto e foto implementados; vídeo pendente |
+| RF12 | Selecionar conteúdo daquele cachorro | Nunca exibir conteúdo de outro cachorro por falta de opções | Implementado e testado: sorteio só do próprio cachorro, todas antes de repetir, nunca a mesma em seguida, histórico no navegador |
 | RF13 | Associar lembranças a objetos/lugares | Interação contextual após o fluxo básico dos cachorros estar pronto | Pendente |
-| RF14 | Atualizar conteúdo sem alterar regras do jogo | Novo cadastro válido acrescenta cachorro/lembrança | Pendente |
+| RF14 | Atualizar conteúdo sem alterar regras do jogo | Novo cadastro válido acrescenta cachorro/lembrança | Implementado: a Bibi entrou só com cadastro, fotos e dados; o código novo (chamado, aparência) é genérico e serve para os próximos |
 | RF15 | Câmera e enquadramento | Câmera segue o visitante; jogo ocupa a tela em qualquer formato; céu visível perto da borda | Implementado; falta conferir em aparelho real |
 
 O ambiente terá uma lista explícita de elementos interativos. A expressão “interagir com tudo” não exige transformar cada detalhe decorativo em um sistema independente. Árvore, banco, brinquedo e cantinho poderão receber respostas próprias, definidas com o autor.
@@ -102,8 +106,11 @@ Implementado na fase 3 (`src/game/dog.ts`), com três estados: descansando, pass
 | `followMs` | Por quanto tempo acompanha antes de cansar e voltar a descansar (faixa sorteada) |
 | `cooldownMs` | Depois de parar de acompanhar, por quanto tempo ignora o visitante, para não grudar de novo na hora (faixa sorteada) |
 | `footRadius` | Base dos pés, para colisão |
+| `treat` | Opcional. Chamado especial: a cada `everyMs` o cachorro larga tudo (até o visitante), corre a `speed` até `x, y` e fica `stayMs` ali; depois descansa. `name` escolhe o desenho (hoje só `melancia`). Se não conseguir chegar, desiste daquela vez |
 
-Se o cachorro fica 1,2 s sem avançar rumo ao destino (um obstáculo no caminho), escolhe outro destino. O sorteio de cada cachorro é semeado pelo id, então o jeito de passear se repete entre sessões. Quando houver perfis reais, “acompanha sempre”, “só às vezes” ou “nunca” podem virar mais um campo; hoje todo cachorro acompanha quem chega perto.
+Se o cachorro fica 1,2 s sem avançar rumo ao destino (um obstáculo no caminho), escolhe outro destino. O sorteio de cada cachorro é semeado pelo id, então o jeito de passear se repete entre sessões. Quando houver perfis reais, “acompanha sempre”, “só às vezes” ou “nunca” podem virar mais um campo; hoje todo cachorro acompanha quem chega perto. Estados: descansando, passeando, acompanhando, correndo (chamado) e comendo (chamado).
+
+Aparência provisória (`appearance`): `style` (`basic` ou `poodle`), `size` (1 = médio; 0,8 = pequeno), cores `coat`, `ears`, `muzzle` e `restPose` opcional (`pawInMouth`: deitada com a patinha na boca). Serve só até os sprites; ao trocar, manter o ponto de referência nos pés. `pronoun` (`ele`/`ela`) acerta o aviso “clique nele/nela”.
 
 Cada cachorro terá identificador estável e posição inicial própria. Desconexão não afeta a simulação já carregada, mas novas mídias podem não estar disponíveis. Ausência de um perfil real não autoriza inventar personalidade: apenas personagens de teste explicitamente identificados poderão ser usados no protótipo.
 
@@ -115,11 +122,11 @@ Separar conteúdo da lógica. Cadastros em JSON:
 | --- | --- |
 | garden.json | Tamanho do mundo, enquadramento da câmera, visitante (ponto inicial, velocidade, base dos pés), contorno da ilha, manchas de terra, árvores e quantidade de decoração |
 | dogs.json | Lista de cachorros: identificador, nome, apresentação, marca de teste (`test`), posição inicial (`spawn`), referência de sprite e perfil de comportamento (`behavior`) |
-| memories.json | Identificador, cachorro, tipo, texto/arquivo, descrição acessível e contexto opcional |
+| memories.json | Lista de lembranças: identificador, cachorro (`dogId`), tipo, marca de teste (`test`), título, texto/arquivo, descrição acessível e contexto opcional |
 
 Coordenadas ficam em unidades do mundo (o mundo atual tem 3600 × 2800; a ilha ocupa aproximadamente x 590–3080 e y 430–2310). A ilha é um contorno de pontos de controle suavizado no código; o mesmo contorno serve para desenhar e para colidir. Testes automáticos conferem que o ponto inicial é caminhável, que as árvores estão dentro da ilha e que há céu em volta.
 
-Campos mínimos para cachorros na fase de cadastro: `id`, `name`, `description`, `spawn`, `sprite`, `behavior`. Campos mínimos para lembranças: `id`, `dogId`, `type` e conteúdo apropriado ao tipo. O esquema executável será implementado quando esses registros começarem a ser consumidos.
+Campos mínimos para cachorros na fase de cadastro: `id`, `name`, `description`, `spawn`, `sprite`, `behavior`. Campos mínimos para lembranças: `id`, `dogId`, `type` e conteúdo apropriado ao tipo. Lembranças de texto e foto já são consumidas: `title` opcional e `text` com parágrafos separados por linha em branco, sempre exibido como texto puro. Foto: `src` (caminho relativo, hoje em `public/lembrancas/<cachorro>/`), `alt` obrigatório, `width` e `height` (reservam o espaço). Fotos publicadas são cópias sem metadados. Os testes conferem ids únicos, cachorro existente, tipo conhecido, texto presente e que o cachorro de teste só tenha lembranças marcadas como teste.
 
 Fotos precisam de texto alternativo. Vídeos precisam de capa e descrição, com legenda/transcrição quando houver fala relevante. Textos usam conteúdo literal. IDs não mudam ao renomear um cachorro ou substituir uma imagem.
 
@@ -146,7 +153,10 @@ Módulos atuais:
 | `src/game/controls.ts` | Teclado (WASD e setas) com limpeza ao perder foco |
 | `src/game/touch.ts` | Manche virtual de toque: aparece onde o dedo encosta na metade de baixo da tela, direção proporcional à distância |
 | `src/game/dog.ts` | Comportamento do cachorro (descansar, passear, acompanhar, recuperar de bloqueio); sem Phaser, testável |
-| `src/game/dogVisual.ts` | Cachorro provisório desenhado com formas; será trocado por sprite |
+| `src/game/dogVisual.ts` | Cachorro provisório desenhado com formas, com o brilho de interação; será trocado por sprite |
+| `src/game/interaction.ts` | Quem está ao alcance do visitante e quem foi clicado/tocado; sem Phaser, testável |
+| `src/game/memories.ts` | Sorteio e histórico de lembranças (`MemoryHistory`) e divisão do texto em parágrafos |
+| `src/ui/memoryPanel.ts` | Painel de lembrança (`<dialog>` modal): foco preso, Esc, toque fora, conteúdo só como texto |
 | `src/game/view.ts` | Zoom pelo tamanho da tela e limite de resolução |
 | `src/game/visitor.ts` | Visitante provisório (direção e balanço de passo); será trocado por sprite |
 
@@ -184,8 +194,8 @@ Metas propostas:
 - Um único player ativo; interromper e liberar recursos ao fechar.
 - Limitar resolução de renderização em telas com alta densidade. *Implementado: no máximo 2×.*
 - Testar redimensionamento, mudança de orientação e pausa ao ocultar a aba. *Redimensionamento e orientação testados em navegador emulado.*
-- Painel navegável por teclado, fechamento por Escape, foco restaurado e botões com nomes acessíveis.
-- Prever alternativa por teclado para interagir com o cachorro próximo; WASD continua sendo o controle de movimento confirmado, e as setas funcionam como alternativa.
+- Painel navegável por teclado, fechamento por Escape, foco restaurado e botões com nomes acessíveis. *(Implementado com `<dialog>` modal.)*
+- Prever alternativa por teclado para interagir com o cachorro próximo; WASD continua sendo o controle de movimento confirmado, e as setas funcionam como alternativa. *(Implementado: E ou Espaço.)*
 - Respeitar redução de movimento para efeitos decorativos e não depender apenas do brilho para indicar interação.
 
 Nenhuma meta deve ser declarada atingida antes de medir em uma versão jogável no aparelho de referência.
@@ -204,7 +214,7 @@ O plano executável está em [FASES.md](FASES.md). Primeira meta jogável: camin
 
 Pendências do autor, sem bloquear o desenvolvimento: nome final do jardim; nomes e quantidade exata dos cachorros (pelo menos 10); características individuais; desenhos; posições desejadas; mídias e recados; lista de objetos especiais; domínio; aparelho móvel de referência.
 
-Propostas a validar durante o protótipo: pausa ao abrir lembrança; raio de interação; forma de iniciar/encerrar acompanhamento; tamanho e orientação dos sprites; duração de animações; layout final do controle móvel; enquadramento final (460 unidades no lado menor) depois dos sprites reais; tamanho final da ilha quando os 10+ cachorros e lugares estiverem posicionados.
+Propostas a validar durante o protótipo (pausa ao abrir lembrança e raio de interação já implementados, aguardando sua impressão): forma de iniciar/encerrar acompanhamento; tamanho e orientação dos sprites; duração de animações; layout final do controle móvel; enquadramento final (460 unidades no lado menor) depois dos sprites reais; tamanho final da ilha quando os 10+ cachorros e lugares estiverem posicionados.
 
 ## 13. Como manter este documento
 
@@ -221,6 +231,8 @@ Propostas a validar durante o protótipo: pausa ao abrir lembrança; raio de int
 | 04/12/2026 | 0.1.0 | Consolidação das decisões da conversa, arquitetura, requisitos e plano incremental. |
 | 06/12/2026 | 0.2.0 | Decisões D11–D13 (jardim maior que a tela com câmera, tela inteira adaptável, arte provisória simples). Fase 1 reformulada e concluída: ilha em formato orgânico, área caminhável compartilhável, troncos sólidos, profundidade, enquadramento por tamanho de tela, setas. Estado dos requisitos e módulos documentados. |
 | 06/12/2026 | 0.3.0 | Fase 1 aprovada pelo autor. Fase 2 concluída: manche de toque proporcional (`src/game/touch.ts`), combinado com o teclado; `stepFor` passa a tratar a direção como intensidade de 0 a 1 em vez de sempre normalizar para velocidade máxima. Falta medir num aparelho de celular real (RF03, item 2.5 do FASES). |
+| 07/12/2026 | 0.6.0 | Decisões D14–D16. Bibi, primeiro cachorro real: chamado genérico (`treat`), aparência provisória por cachorro, pronome. Fase 5 sem vídeo: foto com `alt`, sorteio sem repetição, histórico no navegador, foto indisponível com nova tentativa. RF11 (foto), RF12 e RF14 atualizados. |
+| 07/12/2026 | 0.5.0 | Fase 3 aprovada. Fase 4 concluída: brilho e aviso em texto ao chegar perto, painel de lembrança por clique, toque, E ou Espaço, pausa do jardim, fechar por botão/Esc/toque fora, primeira lembrança de teste. RF09, RF10 e RF12 implementados; RF11 só texto. |
 | 07/12/2026 | 0.4.1 | Correção relatada pelo autor: com o trote quase igual à velocidade do visitante, o cachorro nunca desistia de acompanhar. Agora ele cansa depois de `followMs`, ignora o visitante por `cooldownMs`, e o trote caiu de 150 para 135. |
 | 07/12/2026 | 0.4.0 | Fase 2 conferida pelo autor num celular real. Fase 3 concluída: primeiro cachorro de teste com descanso, passeio, acompanhamento e recuperação de bloqueio; perfil de comportamento documentado; RF06–RF08 implementados. |
 

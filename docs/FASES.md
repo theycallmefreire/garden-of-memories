@@ -18,11 +18,11 @@ Status: `[ ]` pendente; `[x]` concluído; `[~]` feito, mas falta a conferência 
 | 0 | Documentação e base | Concluída |
 | 1 | Caminhar pelo jardim | Concluída |
 | 2 | Visita pelo celular | Concluída |
-| 3 | Primeiro cachorro de teste | Concluída (falta sua conferência) |
-| 4 | Uma interação completa | — |
-| 5 | Foto, vídeo e sorteio | — |
+| 3 | Primeiro cachorro de teste | Concluída |
+| 4 | Uma interação completa | Concluída |
+| 5 | Foto, vídeo e sorteio | Foto e sorteio prontos; falta vídeo |
 | 6 | Muitos cachorros e conteúdo validado | — |
-| 7 | Primeiro cachorro real e arte | Depende dos desenhos do primo |
+| 7 | Primeiro cachorro real e arte | Bibi cadastrada (falta sua conferência); desenhos dependem do primo |
 | 8 | Jardim com identidade | — |
 | 9 | Publicar a primeira visita | — |
 | 10 | Melhorias contínuas | — |
@@ -83,36 +83,41 @@ Depende da fase 1; validar toque após a fase 2.
 - [x] 3.5 Implementar aproximação/acompanhamento com distância mínima.
 - [x] 3.6 Retomar passeio e recuperar situações de bloqueio sem teletransporte visível.
 - [x] 3.7 Profundidade pelos pés também para o cachorro (passa atrás de copas e do visitante).
-- [~] 3.8 Conferência do autor: observar o cachorro passeando e acompanhando no computador e no celular.
+- [x] 3.8 Conferência do autor: observou o cachorro passeando e acompanhando. Pediu um ajuste (o cachorro nunca desistia de seguir, ver registro) e aprovou depois da correção, em 07/12/2026.
 
 Implementação: `src/game/dog.ts` (`Dog`) guarda só o comportamento — estados `resting` (descansando), `wandering` (passeando) e `following` (acompanhando) — e reutiliza `moveVisitor` e a área caminhável, então desliza em troncos e bordas como o visitante. `src/game/dogVisual.ts` (`ProvisionalDog`) é só a aparência provisória. O perfil fica em `dogs.json` → `behavior`: `speed` (passeio), `followSpeed` (trote ao acompanhar, abaixo da velocidade do visitante), `restMs`/`wanderMs` (faixas sorteadas), `wanderRadius` (distância máxima de onde nasceu), `approachRadius` (começa a acompanhar), `followDistance` (distância que mantém), `loseInterestRadius` (desiste por distância), `followMs` (cansa depois desse tempo) e `cooldownMs` (ignora o visitante por um tempo depois de desistir). Ao chegar no destino ou ao lado do visitante, o último passo desacelera, para não tremer. Se ficar 1,2 s sem avançar rumo ao destino, escolhe outro. O sorteio de cada cachorro é semeado pelo id.
 
-Aceite: observar vários ciclos sem atravessar obstáculos nem perseguir um ponto inalcançável indefinidamente. Testar transições com tempo/aleatoriedade controlados. Verificado por 9 testes automáticos com sorteio determinístico (`tests/dog.test.mjs`) e no navegador; falta 3.8.
+Aceite: observar vários ciclos sem atravessar obstáculos nem perseguir um ponto inalcançável indefinidamente. Testar transições com tempo/aleatoriedade controlados. Verificado por 9 testes automáticos com sorteio determinístico (`tests/dog.test.mjs`) e no navegador; conferido pelo autor.
 
 ## Fase 4 — Uma interação completa
 
 Depende da fase 3.
 
-- [ ] 4.1 Detectar proximidade e mostrar brilho/contorno.
-- [ ] 4.2 Abrir painel por clique/toque no cachorro próximo.
-- [ ] 4.3 Adicionar alternativa de interação por teclado.
-- [ ] 4.4 Exibir um texto de teste explicitamente identificado.
-- [ ] 4.5 Pausar a visita enquanto o painel estiver aberto.
-- [ ] 4.6 Fechar por botão/Escape e restaurar foco/estado.
+- [x] 4.1 Detectar proximidade e mostrar brilho/contorno (halo amarelo que pulsa devagar) e um aviso em texto ("Rascunho está aqui…").
+- [x] 4.2 Abrir painel por clique/toque no cachorro próximo. O toque num cachorro não vira manche, mesmo na metade de baixo da tela.
+- [x] 4.3 Adicionar alternativa de interação por teclado: **E** ou **Espaço** abrem a lembrança do cachorro mais próximo.
+- [x] 4.4 Exibir um texto de teste explicitamente identificado (`lembranca-teste-01`, com a etiqueta "Conteúdo de teste, provisório").
+- [x] 4.5 Pausar a visita enquanto o painel estiver aberto (cachorros, nuvens e visitante param; teclas e manche são soltos).
+- [x] 4.6 Fechar por botão, Esc ou toque fora do cartão, e devolver o foco ao jardim no mesmo ponto.
+- [x] 4.7 Conferência do autor no computador e no celular: aprovada em 07/12/2026.
 
 Aceite: interação funciona em computador e celular; fora do raio não abre; cliques repetidos não criam painéis duplicados.
+
+Implementação: `src/game/interaction.ts` decide quem está ao alcance (`nearestWithin`) e quem foi clicado (`hitTest`), sem Phaser. O alcance fica em `garden.json` → `interaction`: `radius` 110 (cobre o cachorro que está te acompanhando a 70), `hitRadius` 40 em volta do corpo e `bodyOffsetY` 14 (o corpo fica acima dos pés). `src/game/memories.ts` escolhe a lembrança (por enquanto a primeira do cachorro; o sorteio é da fase 5) e divide o texto em parágrafos. `src/ui/memoryPanel.ts` usa o `<dialog>` modal do navegador, que prende o foco e fecha com Esc, e escreve o conteúdo sempre como texto, nunca como HTML. A cena registra o clique/toque antes dos controles; se acertou um cachorro, o mesmo toque não liga o manche. Também ficou mais robusto o manche: se o navegador recusar "capturar" o dedo, ele funciona mesmo assim, em vez de travar.
 
 ## Fase 5 — Foto, vídeo e sorteio
 
 Depende da fase 4.
 
-- [ ] 5.1 Validar cadastro de lembranças e vínculo com cachorro.
-- [ ] 5.2 Exibir foto com descrição acessível.
+- [x] 5.1 Validar cadastro de lembranças e vínculo com cachorro (nos testes: cachorro existente, tipo, texto, arquivo da foto existindo em `public/`, descrição e tamanho).
+- [x] 5.2 Exibir foto com descrição acessível (`alt`).
 - [ ] 5.3 Exibir capa de vídeo e carregar vídeo somente após ação explícita.
 - [ ] 5.4 Interromper/liberar vídeo ao fechar.
-- [ ] 5.5 Sortear dentro do cachorro/contexto, evitando repetição imediata.
-- [ ] 5.6 Tratar conjunto vazio, uma única lembrança e arquivo indisponível.
-- [ ] 5.7 Persistir histórico local com fallback se o armazenamento falhar.
+- [x] 5.5 Sortear dentro do cachorro, mostrando todas antes de repetir e nunca a mesma em seguida. (Contexto — objeto ou lugar — fica para quando existirem objetos especiais, fase 8.)
+- [x] 5.6 Tratar conjunto vazio, uma única lembrança e foto indisponível ("Não foi possível carregar esta foto." + "Tentar de novo"). Vídeo indisponível entra com 5.3.
+- [x] 5.7 Persistir histórico local com fallback se o armazenamento falhar (`localStorage`; bloqueado ou corrompido, segue só durante a visita).
+
+Implementação: `MemoryHistory` em `src/game/memories.ts` (sorteio + histórico) e `src/ui/memoryPanel.ts` (foto com `alt`, largura/altura reservadas para não pular, erro com "tentar de novo"). Fotos ficam em `public/lembrancas/<cachorro>/`, copiadas **sem metadados** (as originais tinham dados do celular).
 
 Aceite: foto, vídeo e texto funcionam; aba de rede confirma ausência de download de vídeos na entrada. Testar seleção, isolamento por cachorro, esgotamento e fallback de contexto.
 
@@ -131,13 +136,25 @@ Aceite: 12 cachorros sem queda abaixo de 30 FPS no aparelho de referência; um c
 
 Depende do fluxo básico e do primeiro material do autor/primo.
 
-- [ ] 7.1 Cadastrar nome, apresentação, posição e perfil reais.
+- [x] 7.1 Cadastrar nome, apresentação, posição e perfil reais: **Bibi** (07/12/2026), clonada do cachorro de teste, que continua no jardim a pedido do autor.
 - [ ] 7.2 Importar um sprite de teste baseado no desenho autorizado.
 - [ ] 7.3 Ajustar escala, alinhamento pelos pés, colisão e profundidade.
 - [ ] 7.4 Trocar o visitante provisório (`src/game/visitor.ts`) pelo sprite do visitante.
 - [ ] 7.5 Acrescentar animações gradualmente.
-- [ ] 7.6 Associar primeiras lembranças reais.
-- [ ] 7.7 Conferir com o autor se o jeito do cachorro faz sentido; revisar o enquadramento da câmera com os sprites reais.
+- [x] 7.6 Associar primeiras lembranças reais: 3 textos com as palavras do autor e 4 fotos da Bibi.
+- [~] 7.7 Conferir com o autor se o jeito do cachorro faz sentido; revisar o enquadramento da câmera com os sprites reais.
+
+Enquanto os desenhos não chegam, cada cachorro tem uma **aparência provisória própria** (`appearance` em `dogs.json`: estilo, porte, cores e pose de descanso). A Bibi é uma poodle pequena (80% do tamanho), cacheada, cinza-clara com orelhas escuras, que descansa deitada com a patinha na boca.
+
+Como o jeito da Bibi virou comportamento:
+
+| O que o autor contou | No jogo |
+| --- | --- |
+| Pequena e fofinha, cinza | Poodle provisória com 80% do porte, pelo de cachos, orelhas cinza-escuras |
+| Costumava não andar muito | Passeia devagar (55), perto de casa (110), e descansa de 7 a 15 s entre passeios curtos |
+| Vivia deitada com a patinha na boca | Pose de descanso: deitada, olhos fechados, patinha encostada na boca |
+| Muito doce | Vem até o visitante quando ele chega perto e acompanha um pouquinho (4 a 8 s), depois volta a deitar |
+| Saía correndo louca quando ouvia o carro da melancia | A cada 45–90 s o "carro passa": aparece um "!" sobre ela, ela larga tudo (até o visitante) e corre (230, mais rápido que o visitante) até a fatia de melancia, come de 6 a 10 s e depois deita |
 
 Aceite: primeiro cachorro reconhecível e conteúdo correto, sem depender de editar a lógica compartilhada. Repetir este ciclo para cada cachorro novo.
 
@@ -188,5 +205,9 @@ Aceite por atualização: conteúdo validado, fluxo principal preservado, regist
 | 07/12/2026 | Fase 2 conferida pelo autor num celular real | Conferência direta do autor: "testei e funcionou normalmente" | Modelo/FPS do aparelho não registrados |
 | 07/12/2026 | Fase 3: cachorro de teste (`src/game/dog.ts`, `src/game/dogVisual.ts`, `dogs.json`) | `pnpm check` sem erros; 31 testes passando (9 novos do cachorro: cadastro, nascimento fixo, ciclo descanso/passeio, 5 min sem sair da ilha nem teletransportar, acompanhamento parado e andando, desistência, parede no caminho, sem tremor); no navegador: descansa ~2 s, passeia, acompanha a 70 de distância e desiste quando o visitante se afasta | Chrome sem placa de vídeo; falta conferência 3.8 do autor |
 | 07/12/2026 | Correção relatada pelo autor: cachorro nunca desistia de acompanhar (trote 150 ≈ visitante 160) | Tempo de acompanhamento (`followMs` 8–15 s), intervalo ignorando o visitante (`cooldownMs` 6–12 s), trote 135; 32 testes passando (2 novos: despistar andando sem parar; cansar e voltar a seguir depois do intervalo). Em 20 simulações andando sem parar, o cachorro desistiu entre 8 e 15 s | — |
+| 07/12/2026 | Fase 3 aprovada pelo autor depois do ajuste do acompanhamento | Conferência direta do autor | — |
+| 07/12/2026 | Fase 4: brilho e aviso ao chegar perto, painel de lembrança (clique, toque, E/Espaço), pausa, fechar por botão/Esc/fora, lembrança de teste | `pnpm check` sem erros; 39 testes passando (7 novos: alcance, clique no corpo, cadastro de lembranças, lembrança só do próprio cachorro, parágrafos, manche sem captura); no navegador (computador e celular emulado): brilho e aviso aparecem ao chegar perto, E/Espaço/clique/toque abrem um único painel, jardim pausa e WASD não move com o painel aberto, Esc/botão fecham e devolvem o foco, toque no cachorro na metade de baixo não liga o manche, toque no chão ainda liga | Chrome sem placa de vídeo; falta conferência 4.7 do autor |
+| 07/12/2026 | Fase 4 aprovada pelo autor | Conferência direta do autor | — |
+| 07/12/2026 | Bibi, o primeiro cachorro real: cadastro, aparência provisória (poodle, patinha na boca), chamado do carro da melancia, 3 textos e 4 fotos; fase 5 sem vídeo (foto, sorteio sem repetição, histórico local, foto indisponível) | `pnpm check` sem erros; 44 testes passando (5 novos: aparência e chamado válidos, corrida até a melancia sem teletransporte, chamado vence o acompanhamento, sorteio sem repetir, histórico persistente e com navegador bloqueado); no navegador: 7 aberturas mostraram as 7 lembranças sem repetir, melancia aparece com o "!" e ela corre até lá, pose deitada, foto com falha simulada mostra aviso e carrega no "tentar de novo" | Chrome sem placa de vídeo; falta conferência 7.7 do autor; sem vídeos ainda |
 
-Próxima tarefa: **3.8 — sua conferência do cachorro**, depois **fase 4 — brilho ao chegar perto e abrir uma lembrança**.
+Próxima tarefa: **7.7 — sua conferência da Bibi**, depois **5.3/5.4 — vídeos** (quando houver um vídeo) ou o próximo cachorro.

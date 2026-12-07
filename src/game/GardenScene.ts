@@ -1,9 +1,13 @@
 import Phaser from 'phaser';
 import dogsData from '../content/dogs.json';
 import garden from '../content/garden.json';
+import memoriesData from '../content/memories.json';
+import { MemoryPanel } from '../ui/memoryPanel';
 import { KeyboardControls } from './controls';
 import { Dog, type DogConfig } from './dog';
-import { ProvisionalDog } from './dogVisual';
+import { ProvisionalDog, type DogAppearance } from './dogVisual';
+import { hitTest, nearestWithin } from './interaction';
+import { browserStore, MemoryHistory, type Memory } from './memories';
 import { moveVisitor } from './movement';
 import { createWalkable, distanceToOutline, insideOutline, smoothOutline } from './terrain';
 import { TouchControls } from './touch';
@@ -13,7 +17,23 @@ import { ProvisionalVisitor } from './visitor';
 const outline = smoothOutline(garden.island.outline);
 const trunks = garden.trees.map((tree) => ({ x: tree.x, y: tree.y, radius: tree.trunkRadius }));
 const walkable = createWalkable(outline, garden.island.edgeMargin, garden.visitor.footRadius, trunks);
-const dogs: DogConfig[] = dogsData;
+const dogs: (DogConfig & { name: string; pronoun?: string; appearance: DogAppearance })[] = dogsData;
+const memories: Memory[] = memoriesData;
+/** Teclas para interagir com o cachorro mais próximo. */
+const INTERACT_KEYS = new Set(['KeyE', 'Space']);
+
+interface DogEntry {
+  id: string;
+  name: string;
+  dog: Dog;
+  visual: ProvisionalDog;
+  /** "ele" ou "ela", para o aviso ("clique nele/nela"). */
+  pronoun: string;
+  /** Desenho do chamado do cachorro (a melancia da Bibi), visível só enquanto acontece. */
+  treat: Phaser.GameObjects.Graphics | null;
+  /** Mesma referência da posição do Dog: é o que `nearestWithin`/`hitTest` leem. */
+  position: { x: number; y: number };
+}
 
 /** Cena do jardim. Toda a arte daqui é PROVISÓRIA e será trocada pelos desenhos do projeto. */
 export class GardenScene extends Phaser.Scene {
@@ -21,7 +41,12 @@ export class GardenScene extends Phaser.Scene {
   private keyboard!: KeyboardControls;
   private touch!: TouchControls;
   private host!: HTMLElement;
-  private dogs: { dog: Dog; visual: ProvisionalDog }[] = [];
+  private dogs: DogEntry[] = [];
+  private nearest: DogEntry | null = null;
+  private panel!: MemoryPanel;
+  private nearby!: { box: HTMLElement; keyboard: HTMLElement; touch: HTMLElement };
+  private listeners = new AbortController();
+  private history = new MemoryHistory(browserStore());
 
   constructor() {
     super('garden');
@@ -47,9 +72,10 @@ export class GardenScene extends Phaser.Scene {
       const rng = new Phaser.Math.RandomDataGenerator([garden.decoration.seed, config.id]);
       const dogWalkable = createWalkable(outline, garden.island.edgeMargin, config.behavior.footRadius, trunks);
       const dog = new Dog(config, dogWalkable, () => rng.frac());
-      const visual = new ProvisionalDog(this, dog.position);
-      visual.update({ x: 0, y: 0 });
-      return { dog, visual };
+      const visual = new ProvisionalDog(this, dog.position, config.appearance, calm);
+      visual.update({ x: 0, y: 0 }, dog.state);
+      const treat = config.behavior.treat ? this.drawTreat(config.behavior.treat) : null;
+      return { id: config.id, name: config.name, pronoun: config.pronoun ?? 'ele', dog, visual, treat, position: dog.position };
     });
 
     const camera = this.cameras.main;
@@ -58,9 +84,38 @@ export class GardenScene extends Phaser.Scene {
     this.applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
 
+    const dialog = document.getElementById('memory');
+    const box = document.getElementById('nearby');
+    if (!(dialog instanceof HTMLDialogElement) || !box) throw new Error('Painel de lembrança não encontrado.');
+    this.panel = new MemoryPanel(dialog, () => this.closedMemory());
+    this.nearby = {
+      box,
+      keyboard: box.querySelector<HTMLElement>('.for-keyboard') ?? box,
+      touch: box.querySelector<HTMLElement>('.for-touch') ?? box,
+    };
+
+    // Registrado ANTES dos controles: se o toque/clique for num cachorro ao alcance, abre a
+    // lembrança e impede que o mesmo toque vire o manche de andar.
+    const options = { signal: this.listeners.signal };
+    host.addEventListener('focus', () => host.classList.add('started'), options);
+    host.addEventListener('pointerdown', (event) => {
+      const hit = hitTest(this.dogs, this.toWorld(event), this.visitor.root, garden.interaction);
+      if (!hit) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.openMemory(hit);
+    }, options);
+    host.addEventListener('keydown', (event) => {
+      if (!INTERACT_KEYS.has(event.code) || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      if (this.nearest) this.openMemory(this.nearest);
+    }, options);
+
     this.keyboard = new KeyboardControls(host);
     this.touch = new TouchControls(host);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.listeners.abort();
+      this.panel.destroy();
       this.keyboard.destroy();
       this.touch.destroy();
       this.scale.off(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
@@ -81,12 +136,82 @@ export class GardenScene extends Phaser.Scene {
     this.visitor.update(step);
     if (step.x !== 0 || step.y !== 0) this.host.classList.add('walked');
 
-    for (const { dog, visual } of this.dogs) {
+    for (const entry of this.dogs) {
+      const { dog, visual } = entry;
       const was = { ...dog.position };
       dog.update(Math.min(delta, 50), next);
+      entry.position = dog.position;
       visual.root.setPosition(dog.position.x, dog.position.y);
-      visual.update({ x: dog.position.x - was.x, y: dog.position.y - was.y });
+      visual.update({ x: dog.position.x - was.x, y: dog.position.y - was.y }, dog.state);
+      entry.treat?.setVisible(dog.onTreat);
     }
+    this.setNearest(nearestWithin(this.dogs, next, garden.interaction.radius));
+  }
+
+  /** Muda o cachorro destacado (brilho + aviso em texto) só quando ele muda, não a cada quadro. */
+  private setNearest(entry: DogEntry | null): void {
+    if (entry === this.nearest) return;
+    this.nearest?.visual.setHighlighted(false);
+    this.nearest = entry;
+    entry?.visual.setHighlighted(true);
+    this.nearby.box.classList.toggle('visible', entry !== null);
+    const it = entry?.pronoun === 'ela' ? 'nela' : 'nele';
+    this.nearby.keyboard.textContent = entry ? `${entry.name} está aqui. Aperte E ou clique ${it}.` : '';
+    this.nearby.touch.textContent = entry ? `${entry.name} está aqui. Toque ${it}.` : '';
+  }
+
+  /** Abre a lembrança do cachorro e pausa o jardim (cachorros, nuvens e visitante) até fechar. */
+  private openMemory(entry: DogEntry): void {
+    if (this.panel.isOpen) return;
+    this.keyboard.reset();
+    this.touch.reset();
+    this.scene.pause();
+    this.panel.open({ dogName: entry.name, memory: this.history.choose(memories, entry.id) });
+  }
+
+  private closedMemory(): void {
+    this.keyboard.reset();
+    this.touch.reset();
+    this.scene.resume();
+    this.host.focus({ preventScroll: true });
+  }
+
+  /**
+   * Desenho provisório do chamado, logo à frente do focinho de quem come (o cachorro para no
+   * ponto do chamado e vira para a direita). Só a melancia existe; outro nome vira um petisco genérico.
+   */
+  private drawTreat(treat: { name: string; x: number; y: number }): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics({ x: treat.x + 30, y: treat.y + 2 }).setDepth(treat.y - 1).setVisible(false);
+    g.fillStyle(0x364b36, 0.2);
+    g.fillEllipse(0, 2, 40, 10);
+    if (treat.name === 'melancia') {
+      // Fatia de melancia em pé: casca verde, faixa clara, polpa vermelha e sementes.
+      g.fillStyle(0x3f7d3a);
+      g.slice(0, 0, 20, Math.PI, 0, false);
+      g.fillPath();
+      g.fillStyle(0xe8f0c8);
+      g.slice(0, 0, 17, Math.PI, 0, false);
+      g.fillPath();
+      g.fillStyle(0xe5484d);
+      g.slice(0, 0, 15, Math.PI, 0, false);
+      g.fillPath();
+      g.fillStyle(0x2b2522);
+      for (const [x, y] of [[-8, -5], [-2, -9], [5, -6], [9, -3], [0, -3]]) g.fillEllipse(x, y, 2.2, 3.2);
+    } else {
+      g.fillStyle(0xd9a05b);
+      g.fillCircle(0, -6, 8);
+    }
+    return g;
+  }
+
+  /** Converte a posição de um clique/toque na tela para coordenadas do mundo. */
+  private toWorld(event: PointerEvent): { x: number; y: number } {
+    const canvas = this.game.canvas;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) * canvas.width) / Math.max(1, rect.width);
+    const y = ((event.clientY - rect.top) * canvas.height) / Math.max(1, rect.height);
+    const world = this.cameras.main.getWorldPoint(x, y);
+    return { x: world.x, y: world.y };
   }
 
   /** O jogo é desenhado em resolução própria (até 2x); o zoom compensa para manter o tamanho na tela. */

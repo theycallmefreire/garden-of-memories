@@ -10,9 +10,9 @@ Jogo web de visita individual a um jardim no céu, em homenagem aos cachorros do
 
 ## Estado atual
 
-Fases 1 a 3 concluídas em 07/12/2026: dá para caminhar por uma ilha no céu maior que a tela, no computador (WASD ou setas) e no celular (arrastando o dedo na metade de baixo da tela), com a câmera acompanhando o visitante. Um cachorro **de teste** passeia pelo jardim, descansa e acompanha o visitante quando ele chega perto. Toda a arte é provisória e será trocada pelos desenhos do primo do autor.
+Fases 1 a 4 concluídas em 07/12/2026: dá para caminhar por uma ilha no céu maior que a tela, no computador (WASD ou setas) e no celular (arrastando o dedo na metade de baixo da tela), com a câmera acompanhando o visitante. A **Bibi**, primeiro cachorro real, vive perto da primeira árvore: anda pouco, descansa deitada com a patinha na boca e, de vez em quando, sai correndo atrás do carro da melancia. Um cachorro de teste também passeia por lá. Chegando perto, o cachorro brilha; um clique, toque, **E** ou **Espaço** abre uma lembrança (texto ou foto, sorteada sem repetir), e o jardim pausa até ela ser fechada. Toda a arte é provisória e será trocada pelos desenhos do primo do autor.
 
-Ainda não existem cachorros reais nem lembranças. Nenhum conteúdo real foi inventado ou publicado.
+Vídeos ainda não são suportados. Nenhum conteúdo real foi inventado ou publicado.
 
 ## Desenvolvimento
 
@@ -31,12 +31,12 @@ pnpm dev        # desenvolvimento local em http://127.0.0.1:5173
 
 ```sh
 pnpm check      # verifica os tipos
-pnpm test       # testes de movimento, colisão, câmera, toque, cachorros e cadastros
+pnpm test       # testes de movimento, colisão, câmera, toque, cachorros, interação e cadastros
 pnpm build      # verifica os tipos e gera dist/
 pnpm preview    # serve dist/ localmente; não é servidor de produção
 ```
 
-Controles no computador: clique no jardim e use **W A S D** ou as **setas**. No celular: toque e arraste na metade de baixo da tela.
+Controles no computador: clique no jardim e use **W A S D** ou as **setas**; perto de um cachorro, **E**, **Espaço** ou um clique nele abrem uma lembrança, e **Esc** fecha. No celular: toque e arraste na metade de baixo da tela para andar e toque no cachorro para abrir a lembrança.
 
 Se `pnpm install` falhar no Windows por restrição de symlinks, a alternativa usada em 04/12/2026 foi `pnpm install --node-linker=hoisted --config.package-import-method=copy` (copia os pacotes em vez de criar links).
 
@@ -53,13 +53,16 @@ src/game/view.ts         Zoom pelo tamanho da tela e limite de resolução
 src/game/visitor.ts      Visitante provisório; será trocado por sprite
 src/game/touch.ts        Manche de toque do celular
 src/game/dog.ts          Comportamento dos cachorros (descansar, passear, acompanhar)
-src/game/dogVisual.ts    Cachorro provisório; será trocado por sprite
-src/content/             garden.json (mapa), dogs.json (cachorros; hoje só o de teste) e memories.json (vazio)
+src/game/dogVisual.ts    Cachorro provisório (com o brilho de interação); será trocado por sprite
+src/game/interaction.ts  Quem está ao alcance e quem foi clicado/tocado
+src/game/memories.ts     Escolha da lembrança e parágrafos do texto
+src/ui/memoryPanel.ts    Painel de lembrança
+src/content/             garden.json (mapa), dogs.json e memories.json (cachorros e lembranças: Bibi e o de teste)
 src/styles.css           Tela inteira e textos sobrepostos ao jogo
 rodar-jogo.cmd           Atalho para rodar o jogo no Windows sem instalar o Node
 tools/                   Node.js portátil usado pelo atalho (ignorado pelo Git)
 tests/                   Testes automáticos (node --test)
-public/                  Sprites e cenário exportados para a web
+public/                  Arquivos servidos como estão: fotos das lembranças (lembrancas/) e, no futuro, sprites
 dist/                    Resultado do build, gerado e ignorado pelo Git
 ```
 

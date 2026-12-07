@@ -2,10 +2,12 @@
   {
     "id": "cachorro-teste-01",
     "name": "Rascunho",
+    "pronoun": "ele",
     "test": true,
-    "description": "Cachorro de teste para validar o passeio e o acompanhamento. Será substituído por um cachorro real quando o autor fornecer o cadastro.",
+    "description": "Cachorro de teste para validar o passeio e o acompanhamento. Mantido no jardim a pedido do autor.",
     "spawn": { "x": 2080, "y": 1560 },
     "sprite": "provisional",
+    "appearance": { "style": "basic", "size": 1, "coat": "#b98a5e", "ears": "#8a6240", "muzzle": "#f1e3ce" },
     "behavior": {
       "speed": 90,
       "followSpeed": 135,
@@ -18,6 +20,43 @@
       "followDistance": 70,
       "followMs": [8000, 15000],
       "cooldownMs": [6000, 12000]
+    }
+  },
+  {
+    "id": "bibi",
+    "name": "Bibi",
+    "pronoun": "ela",
+    "description": "Uma poodle cinza muito doce e inteligente. Foi a cadela que viveu por mais tempo: 13 grandiosos anos.",
+    "spawn": { "x": 1560, "y": 1330 },
+    "sprite": "provisional",
+    "appearance": {
+      "style": "poodle",
+      "size": 0.8,
+      "coat": "#cdc5b6",
+      "ears": "#5e5b5c",
+      "muzzle": "#a39c93",
+      "restPose": "pawInMouth"
+    },
+    "behavior": {
+      "speed": 55,
+      "followSpeed": 110,
+      "footRadius": 10,
+      "restMs": [7000, 15000],
+      "wanderMs": [1500, 3500],
+      "wanderRadius": 110,
+      "approachRadius": 130,
+      "loseInterestRadius": 300,
+      "followDistance": 50,
+      "followMs": [4000, 8000],
+      "cooldownMs": [15000, 30000],
+      "treat": {
+        "name": "melancia",
+        "x": 1180,
+        "y": 1760,
+        "everyMs": [45000, 90000],
+        "speed": 230,
+        "stayMs": [6000, 10000]
+      }
     }
   }
 ]

@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#dfecf2" />
     <meta name="description" content="Um pequeno passeio, uma lembrança de cada vez." />
     <title>Jardim de Memórias</title>
+    <!-- Sem ícone por enquanto (evita o pedido automático por /favicon.ico); o ícone virá com a arte. -->
+    <link rel="icon" href="data:," />
   </head>
   <body>
     <main>
@@ -19,7 +21,20 @@
           <span class="for-touch">Toque e arraste na metade de baixo da tela para andar</span>
         </p>
         <p id="controls-help" class="hint">Use <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou as setas para caminhar.</p>
+        <p id="nearby" class="nearby" aria-live="polite">
+          <span class="for-keyboard"></span>
+          <span class="for-touch"></span>
+        </p>
       </div>
+      <dialog id="memory" class="memory" aria-labelledby="memory-title" aria-describedby="memory-body">
+        <article>
+          <p class="memory-dog"></p>
+          <h2 id="memory-title" class="memory-title"></h2>
+          <p class="memory-test" hidden>Conteúdo de teste, provisório</p>
+          <div id="memory-body" class="memory-body"></div>
+          <button type="button" class="memory-close" autofocus>Fechar</button>
+        </article>
+      </dialog>
       <noscript>Ative o JavaScript para visitar o jardim.</noscript>
     </main>
     <script type="module" src="/src/main.ts"></script>

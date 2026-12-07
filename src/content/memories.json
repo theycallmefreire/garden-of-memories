@@ -1,1 +1,71 @@
-[]
+[
+  {
+    "id": "lembranca-teste-01",
+    "dogId": "cachorro-teste-01",
+    "type": "text",
+    "test": true,
+    "title": "Uma lembrança de teste",
+    "text": "Este texto é provisório. Ele existe só para testar como uma lembrança aparece quando você chega perto de um cachorro e toca nele.\n\nQuando os cachorros de verdade chegarem ao jardim, aqui vão aparecer as histórias, fotos e vídeos de cada um."
+  },
+  {
+    "id": "bibi-texto-01",
+    "dogId": "bibi",
+    "type": "text",
+    "title": "A Bibi",
+    "text": "Uma poodle cinza muito doce e inteligente. Ela foi a minha cadela que viveu por mais tempo: viveu por 13 grandiosos anos."
+  },
+  {
+    "id": "bibi-texto-02",
+    "dogId": "bibi",
+    "type": "text",
+    "title": "O carro da melancia",
+    "text": "Ela costumava não andar muito, mas gostava de comer tudo. Quando ouvia o carro da melancia, ela saía correndo louca, porque ela amava melancia."
+  },
+  {
+    "id": "bibi-texto-03",
+    "dogId": "bibi",
+    "type": "text",
+    "title": "A patinha na boca",
+    "text": "Ela vivia deitada com a patinha na boca."
+  },
+  {
+    "id": "bibi-foto-01",
+    "dogId": "bibi",
+    "type": "photo",
+    "title": "Esticada no chão",
+    "src": "lembrancas/bibi/bibi-deitada-na-terra.jpg",
+    "width": 640,
+    "height": 480,
+    "alt": "Bibi deitada de lado no chão de terra, toda esticada, com o pelo cacheado claro e as orelhas escuras, encostada na perna de alguém de chinelo."
+  },
+  {
+    "id": "bibi-foto-02",
+    "dogId": "bibi",
+    "type": "photo",
+    "title": "No colo",
+    "src": "lembrancas/bibi/bibi-no-colo.jpg",
+    "width": 293,
+    "height": 220,
+    "alt": "Um menino segurando a Bibi no colo, abraçada no peito dele, na rua de terra em frente às casas, no fim da tarde."
+  },
+  {
+    "id": "bibi-foto-03",
+    "dogId": "bibi",
+    "type": "photo",
+    "title": "De pertinho",
+    "src": "lembrancas/bibi/bibi-de-pertinho.jpg",
+    "width": 640,
+    "height": 480,
+    "alt": "O rosto da Bibi bem de perto: pelo cacheado claro, orelhas cinza-escuras, focinho acinzentado e nariz preto, deitada numa cadeira de fios azuis."
+  },
+  {
+    "id": "bibi-foto-04",
+    "dogId": "bibi",
+    "type": "photo",
+    "title": "Na rede",
+    "src": "lembrancas/bibi/bibi-na-rede.jpg",
+    "width": 640,
+    "height": 480,
+    "alt": "Bibi deitada dentro de uma rede listrada de rosa e azul, com só a carinha aparecendo e olhando para a câmera."
+  }
+]

@@ -2,7 +2,25 @@
 import { moveVisitor, type Point } from './movement.ts';
 import type { Walkable } from './terrain';
 
-export type DogState = 'resting' | 'wandering' | 'following';
+/** `running`/`eating`: o "chamado" do cachorro (ex.: a Bibi ouvindo o carro da melancia). */
+export type DogState = 'resting' | 'wandering' | 'following' | 'running' | 'eating';
+
+/**
+ * Chamado especial e opcional: de tempos em tempos o cachorro larga o que está fazendo,
+ * corre até um lugar e fica lá um pouco. Cada cachorro pode ter o seu (ou nenhum).
+ */
+export interface DogTreat {
+  /** Nome do que chama a atenção, para a cena desenhar (ex.: "melancia"). */
+  name: string;
+  x: number;
+  y: number;
+  /** De quanto em quanto tempo acontece (faixa sorteada, ms). */
+  everyMs: readonly number[];
+  /** Velocidade da corrida até lá. */
+  speed: number;
+  /** Quanto tempo fica lá (faixa sorteada, ms). */
+  stayMs: readonly number[];
+}
 
 export interface DogBehavior {
   /** Velocidade passeando, em unidades do mundo por segundo. */
@@ -25,10 +43,14 @@ export interface DogBehavior {
   followMs: readonly number[];
   /** Depois de parar de acompanhar, quanto tempo ignora o visitante (faixa sorteada, ms). */
   cooldownMs: readonly number[];
+  /** Mania de correr até algum lugar de vez em quando; ausente para quem não tem. */
+  treat?: DogTreat;
 }
 
 export interface DogConfig {
   id: string;
+  /** Nome mostrado no aviso e no painel de lembrança. */
+  name?: string;
   spawn: Point;
   behavior: DogBehavior;
 }
@@ -64,6 +86,8 @@ export class Dog {
   private followLeftMs = 0;
   /** Tempo restante ignorando o visitante. */
   private ignoreMs = 0;
+  /** Tempo até o próximo chamado (se o cachorro tiver um). */
+  private treatInMs = Infinity;
 
   constructor(config: DogConfig, walkable: Walkable, random: () => number = Math.random) {
     this.id = config.id;
@@ -75,6 +99,12 @@ export class Dog {
     this.lastPosition = { ...this.position };
     this.destination = { ...this.position };
     this.timer = between(this.behavior.restMs, this.random);
+    if (this.behavior.treat) this.treatInMs = between(this.behavior.treat.everyMs, this.random);
+  }
+
+  /** O chamado está acontecendo (correndo até lá ou já lá). */
+  get onTreat(): boolean {
+    return this.state === 'running' || this.state === 'eating';
   }
 
   /** Avança a simulação um quadro. `visitor` é a posição atual de quem está visitando o jardim. */
@@ -82,6 +112,34 @@ export class Dog {
     const distanceToVisitor = Math.hypot(this.position.x - visitor.x, this.position.y - visitor.y);
 
     this.ignoreMs = Math.max(0, this.ignoreMs - deltaMs);
+
+    const treat = this.behavior.treat;
+    if (treat) {
+      if (!this.onTreat) {
+        this.treatInMs -= deltaMs;
+        // O chamado vence tudo, até acompanhar o visitante.
+        if (this.treatInMs <= 0) {
+          this.state = 'running';
+          this.stuckMs = 0;
+        }
+      }
+      if (this.state === 'eating') {
+        this.timer -= deltaMs;
+        if (this.timer <= 0) this.endTreat();
+        return this.position;
+      }
+      if (this.state === 'running') {
+        const spot = { x: treat.x, y: treat.y };
+        if (Math.hypot(spot.x - this.position.x, spot.y - this.position.y) < ARRIVED) {
+          this.state = 'eating';
+          this.timer = between(treat.stayMs, this.random);
+          return this.position;
+        }
+        this.moveToward(spot, deltaMs);
+        this.trackStuck(spot, deltaMs);
+        return this.position;
+      }
+    }
 
     if (this.state !== 'following' && this.ignoreMs === 0 && distanceToVisitor <= this.behavior.approachRadius) {
       this.state = 'following';
@@ -111,6 +169,11 @@ export class Dog {
     return this.position;
   }
 
+  private endTreat(): void {
+    this.startResting();
+    if (this.behavior.treat) this.treatInMs = between(this.behavior.treat.everyMs, this.random);
+  }
+
   private stopFollowing(): void {
     this.startResting();
     this.ignoreMs = between(this.behavior.cooldownMs, this.random);
@@ -137,7 +200,12 @@ export class Dog {
     }
     if (distance < 1.5) return; // já está no lugar: fica parado em vez de tremer
     // Intensidade menor que 1 no último passo: chega exatamente no alvo, sem passar do ponto.
-    const speed = this.state === 'following' ? (this.behavior.followSpeed ?? this.behavior.speed) : this.behavior.speed;
+    const speed =
+      this.state === 'running' && this.behavior.treat
+        ? this.behavior.treat.speed
+        : this.state === 'following'
+          ? (this.behavior.followSpeed ?? this.behavior.speed)
+          : this.behavior.speed;
     const stepLength = (speed * deltaMs) / 1000;
     const intensity = Math.min(1, distance / Math.max(stepLength, 1e-6));
     const direction = { x: (dx / distance) * intensity, y: (dy / distance) * intensity };
@@ -153,6 +221,8 @@ export class Dog {
     if (this.stuckMs <= STUCK_MS) return;
     this.stuckMs = 0;
     if (this.state === 'wandering') this.destination = this.pickDestination();
+    // Não consegue chegar no chamado: desiste desta vez, sem teletransportar.
+    if (this.state === 'running') this.endTreat();
     // Em acompanhamento não há o que trocar: o alvo já é o visitante; só continua tentando.
   }
 

@@ -100,3 +100,15 @@ test('destroy() limpa a direção e remove os listeners', () => {
   host.dispatchEvent(pointer('pointermove', { id: 9, x: 140, y: 600 }));
   assert.deepEqual(controls.direction(), { x: 0, y: 0 });
 });
+
+test('se o navegador recusar capturar o dedo, o manche funciona mesmo assim (não trava)', () => {
+  const { host, controls } = setup();
+  host.setPointerCapture = () => { throw new Error('No active pointer with the given id is found.'); };
+  host.dispatchEvent(pointer('pointerdown', { x: 100, y: 600 }));
+  host.dispatchEvent(pointer('pointermove', { x: 128, y: 600 }));
+  assert.ok(Math.abs(controls.direction().x - 0.5) < 1e-6);
+  host.dispatchEvent(pointer('pointerup', { x: 128, y: 600 }));
+  host.dispatchEvent(pointer('pointerdown', { id: 2, x: 100, y: 600 }));
+  host.dispatchEvent(pointer('pointermove', { id: 2, x: 100, y: 628 }));
+  assert.ok(Math.abs(controls.direction().y - 0.5) < 1e-6);
+});

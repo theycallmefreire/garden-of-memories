@@ -18,7 +18,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 #garden:focus-visible { box-shadow: inset 0 0 0 3px #6f8459; }
 
 /* Textos ficam sobre o jogo, sem receber cliques, respeitando entalhes e barras do celular. */
-.title, .start, .hint { position: absolute; z-index: 1; pointer-events: none; margin: 0; }
+.title, .start, .hint, .nearby { position: absolute; z-index: 1; pointer-events: none; margin: 0; }
 .title {
   top: max(16px, env(safe-area-inset-top));
   left: max(20px, env(safe-area-inset-left));
@@ -41,7 +41,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
   box-shadow: 0 4px 20px rgba(53, 67, 49, 0.15);
 }
 .for-touch { display: none; }
-#garden:focus .start { display: none; }
+/* Depois que a visita começou, o aviso não volta (nem quando o foco vai para o painel de lembrança). */
+#garden:focus .start, #garden.started .start { display: none; }
 
 .hint {
   bottom: max(18px, env(safe-area-inset-bottom));
@@ -98,4 +99,111 @@ kbd { font: inherit; font-weight: 600; }
   border-radius: 50%;
   background: rgba(111, 132, 89, 0.55);
   transform: translate(-50%, -50%);
+}
+
+/* Aviso de cachorro por perto: complementa o brilho, que sozinho não basta (acessibilidade). */
+.nearby {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 52px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 248, 214, 0.92);
+  box-shadow: 0 2px 12px rgba(53, 67, 49, 0.15);
+  font: 0.95rem system-ui, sans-serif;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.nearby.visible { opacity: 1; }
+
+/* Painel de lembrança. */
+.memory {
+  width: min(34rem, calc(100% - 32px));
+  max-height: min(40rem, calc(100dvh - 48px));
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: #f7f6ed;
+  color: #354331;
+  box-shadow: 0 12px 48px rgba(53, 67, 49, 0.3);
+  overflow: hidden;
+}
+.memory::backdrop { background: rgba(53, 67, 49, 0.35); }
+.memory article {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  padding: 24px 24px 20px;
+}
+.memory-dog { margin: 0; font: 600 0.85rem system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }
+.memory-title { margin: 6px 0 0; font-size: 1.45rem; font-weight: normal; }
+.memory-test {
+  align-self: flex-start;
+  margin: 10px 0 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #efe2bf;
+  font: 0.8rem system-ui, sans-serif;
+}
+.memory-body {
+  margin-top: 14px;
+  overflow-y: auto;
+  font: 1.05rem/1.6 system-ui, sans-serif;
+}
+.memory-body p { margin: 0 0 0.9em; }
+.memory-close {
+  align-self: flex-end;
+  min-width: 112px;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 999px;
+  background: #6f8459;
+  color: #fff;
+  font: 600 1rem system-ui, sans-serif;
+  cursor: pointer;
+}
+.memory-close:focus-visible { outline: 3px solid #354331; outline-offset: 3px; }
+
+/* Celular: o painel ocupa quase toda a tela, com o botão fácil de alcançar. */
+@media (max-width: 600px) {
+  .memory { width: calc(100% - 20px); max-height: calc(100dvh - 32px); }
+  .memory article { padding: 20px 18px 16px; }
+  .memory-close { align-self: stretch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nearby { transition: none; }
+}
+
+/* Foto dentro do painel: cabe inteira na tela, sem cortar. */
+.memory-photo { margin: 0 0 14px; }
+.memory-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60dvh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #e7e4d6;
+}
+.memory-photo-failed {
+  padding: 18px;
+  border-radius: 12px;
+  background: #efe9dc;
+  text-align: center;
+}
+.memory-photo-failed button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid #6f8459;
+  border-radius: 999px;
+  background: transparent;
+  color: #354331;
+  font: 600 0.95rem system-ui, sans-serif;
+  cursor: pointer;
 }

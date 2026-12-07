@@ -44,8 +44,14 @@ export class TouchControls {
     const bounds = this.host.getBoundingClientRect();
     const originY = event.clientY - bounds.top;
     if (originY < bounds.height / 2) return;
+    // Capturar o dedo garante receber o movimento mesmo se ele sair do jardim. Se o navegador
+    // recusar (o dedo já saiu da tela, por exemplo), o manche funciona do mesmo jeito.
+    try {
+      this.host.setPointerCapture?.(event.pointerId);
+    } catch {
+      // segue sem captura
+    }
     this.pointerId = event.pointerId;
-    this.host.setPointerCapture?.(event.pointerId);
     this.origin = { x: event.clientX - bounds.left, y: originY };
     this.base.style.left = `${this.origin.x}px`;
     this.base.style.top = `${this.origin.y}px`;
@@ -75,7 +81,8 @@ export class TouchControls {
     this.knob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
   }
 
-  private reset(): void {
+  /** Solta o manche (ex.: ao abrir uma lembrança). */
+  reset(): void {
     this.pointerId = null;
     this.origin = null;
     this.current = { x: 0, y: 0 };

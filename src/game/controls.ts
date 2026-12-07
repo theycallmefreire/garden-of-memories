@@ -39,6 +39,11 @@ export class KeyboardControls {
     return { x, y };
   }
 
+  /** Solta todas as teclas (ex.: ao abrir uma lembrança), para nada ficar preso ao voltar. */
+  reset(): void {
+    this.pressed.clear();
+  }
+
   destroy(): void {
     this.pressed.clear();
     this.listeners.abort();
