@@ -3,6 +3,7 @@ import garden from '../content/garden.json';
 import { KeyboardControls } from './controls';
 import { moveVisitor } from './movement';
 import { createWalkable, distanceToOutline, insideOutline, smoothOutline } from './terrain';
+import { TouchControls } from './touch';
 import { viewZoom } from './view';
 import { ProvisionalVisitor } from './visitor';
 
@@ -17,7 +18,8 @@ const walkable = createWalkable(
 /** Cena do jardim. Toda a arte daqui é PROVISÓRIA e será trocada pelos desenhos do projeto. */
 export class GardenScene extends Phaser.Scene {
   private visitor!: ProvisionalVisitor;
-  private controls!: KeyboardControls;
+  private keyboard!: KeyboardControls;
+  private touch!: TouchControls;
   private host!: HTMLElement;
 
   constructor() {
@@ -44,9 +46,11 @@ export class GardenScene extends Phaser.Scene {
     this.applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
 
-    this.controls = new KeyboardControls(host);
+    this.keyboard = new KeyboardControls(host);
+    this.touch = new TouchControls(host);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.controls.destroy();
+      this.keyboard.destroy();
+      this.touch.destroy();
       this.scale.off(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
     });
   }
@@ -54,8 +58,12 @@ export class GardenScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     const root = this.visitor.root;
     const before = { x: root.x, y: root.y };
+    const keyboard = this.keyboard.direction();
+    const touch = this.touch.direction();
+    // Somados: stepFor trava a intensidade em 1, então usar os dois ao mesmo tempo não acelera.
+    const direction = { x: keyboard.x + touch.x, y: keyboard.y + touch.y };
     // Limita saltos após travamentos longos; em 30/60 FPS usa o tempo real do quadro.
-    const next = moveVisitor(before, this.controls.direction(), garden.visitor.speed, Math.min(delta, 50), walkable.canStand, walkable.pushOut);
+    const next = moveVisitor(before, direction, garden.visitor.speed, Math.min(delta, 50), walkable.canStand, walkable.pushOut);
     root.setPosition(next.x, next.y);
     const step = { x: next.x - before.x, y: next.y - before.y };
     this.visitor.update(step);

@@ -54,21 +54,23 @@ Reformulada em 06/12/2026 (decisões D11–D13): a primeira versão funcionava, 
 - [x] 1.7 Profundidade pelos pés: visitante passa atrás das copas.
 - [x] 1.8 Parar movimento ao perder foco, ocultar a aba ou sair do jardim; aviso “clique no jardim para começar” e dica de controles que some ao andar.
 - [x] 1.9 Corrigir a suavização de tempo do Phaser que deixava o visitante lento a 30 FPS.
-- [~] 1.10 Conferência do autor: abrir com `pnpm dev` no próprio computador e caminhar até as bordas e árvores.
+- [x] 1.10 Conferência do autor: abriu no próprio computador e caminhou até as bordas e árvores. Aprovado em 06/12/2026.
 
-Aceite: caminhar com WASD/setas, respeitar bordas e troncos, câmera acompanhando, tela inteira em qualquer formato e recarregar no ponto inicial. Verificado por testes automáticos e em navegador (computador 1280×800 e celular emulado em pé e deitado); falta 1.10.
+Aceite: caminhar com WASD/setas, respeitar bordas e troncos, câmera acompanhando, tela inteira em qualquer formato e recarregar no ponto inicial. Verificado por testes automáticos, em navegador e pelo autor no próprio computador.
 
 ## Fase 2 — Visita pelo celular
 
 Depende da fase 1. Tela inteira, áreas seguras e orientação já foram resolvidas na fase 1.
 
-- [ ] 2.1 Controle analógico no canto inferior (aparece onde o polegar toca, dentro da metade inferior), com área de toque confortável e direção proporcional.
-- [ ] 2.2 Tratar soltar o dedo, cancelar o toque, segundo dedo, perder foco e girar a tela sem direção presa.
-- [ ] 2.3 Trocar o aviso “controle por toque chega na próxima etapa” por uma dica curta de como andar.
-- [ ] 2.4 Garantir que tocar fora do controle fique livre para interagir (preparação da fase 4).
-- [ ] 2.5 Escolher e registrar o aparelho de referência; medir FPS e tempo até conseguir andar.
+- [x] 2.1 Controle analógico no canto inferior (aparece onde o polegar toca, dentro da metade inferior), com área de toque confortável e direção proporcional.
+- [x] 2.2 Tratar soltar o dedo, cancelar o toque, segundo dedo, perder foco e girar a tela sem direção presa.
+- [x] 2.3 Trocar o aviso “controle por toque chega na próxima etapa” por uma dica curta de como andar.
+- [x] 2.4 Garantir que tocar fora do controle fique livre para interagir (preparação da fase 4). O manche só aparece se o toque começar na metade de baixo da tela; a de cima fica livre.
+- [~] 2.5 Escolher e registrar o aparelho de referência; medir FPS e tempo até conseguir andar.
 
 Aceite: andar no celular sem rolagem, zoom acidental nem direção presa; registrar aparelho/navegador usados. Emulação não substitui a conferência em aparelho real.
+
+Implementação: `src/game/touch.ts` (`TouchControls`) cria um manche virtual (dois `div`s posicionados onde o dedo toca) e expõe a mesma interface `direction()` do teclado (`src/game/controls.ts`). As direções do teclado e do toque são somadas em `GardenScene.update`; `stepFor` (`src/game/movement.ts`) agora trata a magnitude da direção como intensidade (de 0 a 1) em vez de sempre normalizar para velocidade máxima — por isso o teclado continua em velocidade cheia (vetores unitários ou diagonal normalizada) e o manche anda mais devagar quanto mais perto o dedo estiver do centro, até o raio máximo de 56px. Testado com 22 testes automáticos (`tests/touch.test.mjs` cobre metade de cima ignorada, proporcionalidade, soltar o dedo, segundo dedo, mouse/caneta, perda de foco/aba/orientação e `destroy()`) e em navegador com toques reais emulados (Chrome, viewport de celular): manche aparece no ponto certo, visitante anda na direção e velocidade esperadas, para ao soltar. Falta 2.5 — medir num celular de verdade.
 
 ## Fase 3 — Primeiro cachorro de teste
 
@@ -177,6 +179,8 @@ Aceite por atualização: conteúdo validado, fluxo principal preservado, regist
 | --- | --- | --- | --- |
 | 04/12/2026 | Documentação inicial e arquivos da base | Cinco JSON válidos e links locais dos quatro documentos conferidos com Node.js | Instalação interrompida após falhas de download; sem lockfile; tipos/build/browser não verificados |
 | 05/12/2026 | Instalação concluída e primeira versão da fase 1 (retângulo fixo, WASD, limites) | Com Node 24 e pnpm 11 a partir do lockfile: `check` sem erros, 5 testes passando, build igual ao `dist/` existente; cena aberta em Chrome sem erros | Mundo do tamanho da tela; no celular o jogo ficava com 358 px de largura |
-| 06/12/2026 | Fase 1 reformulada (ilha, câmera, tela inteira, colisão, profundidade, setas) | `pnpm check` sem erros; 14 testes passando; build de ~362 KB comprimidos; Chrome em 1280×800 e celular emulado 390×844 e 844×390 (3×): sem erros, câmera seguindo, barranco e céu na borda, tronco sólido, visitante atrás da copa, dica de controles aparece ao focar e some ao andar | Chrome sem placa de vídeo (FPS não representativo); sem aparelho real; falta a conferência 1.10 do autor |
+| 06/12/2026 | Fase 1 reformulada (ilha, câmera, tela inteira, colisão, profundidade, setas) | `pnpm check` sem erros; 14 testes passando; build de ~362 KB comprimidos; Chrome em 1280×800 e celular emulado 390×844 e 844×390 (3×): sem erros, câmera seguindo, barranco e céu na borda, tronco sólido, visitante atrás da copa, dica de controles aparece ao focar e some ao andar | Chrome sem placa de vídeo (FPS não representativo); sem aparelho real; faltava a conferência 1.10 do autor |
+| 06/12/2026 | Fase 1 aprovada pelo autor no próprio computador (`rodar-jogo.cmd`, Node portátil incluído) | Conferência direta do autor: "testei e está perfeito por enquanto" | — |
+| 06/12/2026 | Fase 2: controle analógico de toque (`src/game/touch.ts`), `stepFor` com intensidade proporcional, dica de toque atualizada | `pnpm check` sem erros; 22 testes passando (8 novos de toque); build de ~361 KB comprimidos; navegador com toques reais emulados (viewport de celular): manche aparece só na metade de baixo, segue o dedo, anda proporcional à distância, para ao soltar | Chrome sem placa de vídeo; sem aparelho real; falta 2.5 — medir num celular de verdade |
 
-Próxima tarefa: **1.10 — sua conferência no computador**, depois **2.1 — controle analógico no celular**.
+Próxima tarefa: **2.5 — medir num celular de verdade**, depois **fase 3 — primeiro cachorro de teste**.

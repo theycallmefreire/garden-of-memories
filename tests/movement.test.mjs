@@ -22,6 +22,15 @@ test('diagonal não aumenta velocidade; direção zero não move', () => {
   assert.deepEqual(moveVisitor({ x: 4, y: 7 }, { x: 0, y: 0 }, 160, 1000, anywhere), { x: 4, y: 7 });
 });
 
+test('intensidade do manche de toque é proporcional (até 1); acima disso é sempre velocidade máxima', () => {
+  const half = stepFor({ x: 0.5, y: 0 }, 160, 1000);
+  assert.ok(near(half.x, 80));
+  const full = stepFor({ x: 1, y: 0 }, 160, 1000);
+  assert.ok(near(full.x, 160));
+  const beyond = stepFor({ x: 2, y: 0 }, 160, 1000); // teclado nunca passa de 1, mas a função não deve acelerar
+  assert.ok(near(beyond.x, 160));
+});
+
 test('parede bloqueia o avanço, mas o visitante desliza ao longo dela', () => {
   const leftWall = (p) => p.x >= 0;
   const slide = moveVisitor({ x: 0, y: 0 }, { x: -1, y: 1 }, 160, 100, leftWall);

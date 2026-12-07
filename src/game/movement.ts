@@ -1,10 +1,15 @@
 export interface Point { x: number; y: number }
 
-/** Deslocamento do quadro: velocidade constante em qualquer FPS e na diagonal. */
+/**
+ * Deslocamento do quadro: velocidade constante em qualquer FPS e na diagonal. O comprimento
+ * de `direction` até 1 é a intensidade (o manche de toque anda devagar quando o dedo está perto
+ * do centro); acima de 1 (teclado, inclusive diagonal) sempre dá velocidade máxima.
+ */
 export function stepFor(direction: Point, speed: number, deltaMs: number): Point {
   const length = Math.hypot(direction.x, direction.y);
   if (length === 0) return { x: 0, y: 0 };
-  const scale = (speed * Math.max(0, deltaMs)) / 1000 / length;
+  const intensity = Math.min(1, length);
+  const scale = ((speed * Math.max(0, deltaMs)) / 1000) * (intensity / length);
   return { x: direction.x * scale, y: direction.y * scale };
 }
 

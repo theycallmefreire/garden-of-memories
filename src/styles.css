@@ -70,3 +70,32 @@ kbd { font: inherit; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .hint { transition: none; }
 }
+
+/* Manche de toque: aparece onde o polegar encostou, na metade de baixo da tela. */
+.joystick-base {
+  position: absolute;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+  margin-left: -56px;
+  margin-top: -56px;
+  border-radius: 50%;
+  background: rgba(247, 246, 237, 0.3);
+  border: 2px solid rgba(53, 67, 49, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.joystick-base.active { opacity: 1; }
+.joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  margin-top: -26px;
+  border-radius: 50%;
+  background: rgba(111, 132, 89, 0.55);
+  transform: translate(-50%, -50%);
+}

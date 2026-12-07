@@ -1,8 +1,8 @@
 # SDD — Jardim de Memórias
 
-Versão: 0.2.0  
+Versão: 0.3.0  
 Atualizado em: 06/12/2026  
-Estado: fase 1 concluída (caminhar pelo jardim); próxima etapa é a visita pelo celular  
+Estado: fases 1 e 2 concluídas (caminhar no computador e no celular); próxima etapa é o primeiro cachorro de teste  
 Nome do projeto: provisório
 
 ## 1. Propósito
@@ -64,7 +64,7 @@ Sessão significa uma execução da página. Esconder e reabrir a aba não reini
 | --- | --- | --- | --- |
 | RF01 | Carregar a visita sem cadastro | Abrir link sem autenticação e entrar no jardim | Implementado localmente |
 | RF02 | Mover o personagem com WASD | Movimento consistente em velocidades de renderização diferentes | Implementado e testado |
-| RF03 | Exibir controle móvel no canto inferior | Mover e tocar em um cachorro sem comandos presos ou rolagem acidental | Pendente (fase 2); a página já não rola |
+| RF03 | Exibir controle móvel no canto inferior | Mover e tocar em um cachorro sem comandos presos ou rolagem acidental | Implementado (manche na metade de baixo da tela, direção proporcional); falta medir num aparelho real |
 | RF04 | Respeitar terreno e obstáculos | Não atravessar bordas, troncos ou obstáculos sólidos | Borda e troncos implementados; outros obstáculos chegam com o mapa |
 | RF05 | Animar grama atravessada | Resposta curta e reutilizada; não criar animações ilimitadas sobrepostas | Pendente |
 | RF06 | Instanciar cachorros em posições fixas | Duas novas sessões começam com as mesmas posições configuradas | Pendente |
@@ -127,15 +127,18 @@ Módulos atuais:
 | `src/game/terrain.ts` | Geometria da ilha e área caminhável (`canStand`, `pushOut`) — compartilhada com os cachorros |
 | `src/game/movement.ts` | Passo independente do FPS e movimento com deslize |
 | `src/game/controls.ts` | Teclado (WASD e setas) com limpeza ao perder foco |
+| `src/game/touch.ts` | Manche virtual de toque: aparece onde o dedo encosta na metade de baixo da tela, direção proporcional à distância |
 | `src/game/view.ts` | Zoom pelo tamanho da tela e limite de resolução |
 | `src/game/visitor.ts` | Visitante provisório (direção e balanço de passo); será trocado por sprite |
 
-Detalhes técnicos decididos na fase 1:
+Detalhes técnicos decididos nas fases 1 e 2:
 
 - O canvas é dimensionado pelo próprio projeto (`Scale.NONE` com zoom 1/densidade) e acompanha o elemento `#garden` com `ResizeObserver`.
 - A suavização de tempo do Phaser (`fps.smoothStep`) está desligada: ela prendia o passo em 1/60 s nos primeiros quadros e ao voltar para a aba, fazendo o visitante andar mais devagar em aparelhos a 30 FPS. O movimento usa o tempo real, limitado a 50 ms por quadro.
 - Colisão empurra o visitante para fora de troncos e da borda pela direção mais curta, sem ganhar velocidade. Isso faz deslizar em curvas; andando exatamente de frente, ele para.
 - Profundidade pela posição dos pés: árvores e visitante usam a coordenada y da base.
+- Teclado e toque são combinados por soma de vetores antes de mover; `stepFor` trata o comprimento da direção como intensidade (0 a 1), e nunca acelera além da velocidade configurada, usando os dois controles ao mesmo tempo ou não.
+- O manche de toque só aparece se o toque começar na metade de baixo da tela; a metade de cima fica livre para a interação com cachorros (fase 4). Ignora um segundo dedo enquanto o primeiro está ativo e some ao perder foco, ocultar a aba ou girar a tela.
 
 Não há backend próprio, banco de dados ou chamada de IA para movimentar cachorros nesta versão. Evitar criar camadas antes de existir uma necessidade concreta.
 
@@ -198,6 +201,7 @@ Propostas a validar durante o protótipo: pausa ao abrir lembrança; raio de int
 | --- | --- | --- |
 | 04/12/2026 | 0.1.0 | Consolidação das decisões da conversa, arquitetura, requisitos e plano incremental. |
 | 06/12/2026 | 0.2.0 | Decisões D11–D13 (jardim maior que a tela com câmera, tela inteira adaptável, arte provisória simples). Fase 1 reformulada e concluída: ilha em formato orgânico, área caminhável compartilhável, troncos sólidos, profundidade, enquadramento por tamanho de tela, setas. Estado dos requisitos e módulos documentados. |
+| 06/12/2026 | 0.3.0 | Fase 1 aprovada pelo autor. Fase 2 concluída: manche de toque proporcional (`src/game/touch.ts`), combinado com o teclado; `stepFor` passa a tratar a direção como intensidade de 0 a 1 em vez de sempre normalizar para velocidade máxima. Falta medir num aparelho de celular real (RF03, item 2.5 do FASES). |
 
 ## Referências técnicas
 
